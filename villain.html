@@ -1294,6 +1294,7 @@
                 // 延遲 50ms 再呼叫 speak()，解決 iOS WebKit / Safari 語音引擎被 cancel() 卡死的 bug
                 setTimeout(() => {
                     const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = "zh-HK"; // 強制指定語言為粵語，避免手機預設為英文語音導致讀取中文時靜音
                     if (cantoneseVoice) {
                         utterance.voice = cantoneseVoice;
                     }

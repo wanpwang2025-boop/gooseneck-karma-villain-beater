@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>賽博摺紙 - 自己的元寶蓮花自己摺！</title>
+    <!-- Google Fonts: Noto Serif TC (宮廟風) 與 Outfit (現代科技數據) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #08080a;
+            --card-gold: linear-gradient(135deg, #ffd700 0%, #cca300 50%, #ffd700 100%);
+            --card-pink: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            --neon-gold: 0 0 15px rgba(255, 215, 0, 0.6);
+            --neon-pink: 0 0 15px rgba(255, 117, 140, 0.6);
+            --neon-cyan: 0 0 15px rgba(0, 242, 254, 0.6);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0ab;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Outfit', 'Noto Sans TC', -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(255, 215, 0, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(255, 117, 140, 0.08) 0%, transparent 40%);
+        }
+
+        /* 主容器 */
+        .app-container {
+            width: 100%;
+            max-width: 1000px;
+            height: 92vh;
+            max-height: 800px;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+                height: auto;
+                max-height: none;
+                padding: 12px;
+                gap: 12px;
+            }
+        }
+
+        /* 左側控制面板 */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .panel {
+            background: rgba(18, 18, 22, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel-title {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: var(--neon-gold);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 功德看板 */
+        .score-board {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .score-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #00f2fe;
+            text-shadow: var(--neon-cyan);
+            font-family: monospace;
+            margin-top: 5px;
+        }
+
+        /* 選擇摺紙類型 */
+        .origami-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .select-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            padding: 12px 5px;
+            cursor: pointer;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .select-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+            transition: transform 0.3s;
+        }
+
+        .select-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        .select-btn.active {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: #ffd700;
+            color: #ffd700;
+            box-shadow: inset 0 0 10px rgba(255, 215, 0, 0.2);
+            text-shadow: var(--neon-gold);
+        }
+
+        .select-btn.active.pink {
+            background: rgba(255, 117, 140, 0.1);
+            border-color: #ff758c;
+            color: #ff758c;
+            box-shadow: inset 0 0 10px rgba(255, 117, 140, 0.2);
+            text-shadow: var(--neon-pink);
+        }
+
+        /* 步驟指引說明 */
+        .step-info {
+            background: rgba(255, 255, 255, 0.02);
+            border-left: 4px solid #ffd700;
+            padding: 12px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .step-info.pink {
+            border-left-color: #ff758c;
+        }
+
+        .step-title {
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .step-desc {
+            color: var(--text-secondary);
+        }
+
+        /* 互動控制區（主右側面板） */
+        .canvas-area {
+            position: relative;
+            background: rgba(18, 18, 22, 0.5);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        /* 摺紙 3D 展示區 */
+        .origami-viewport {
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 800px;
+        }
+
+        /* 粒子與火焰畫布 */
+        #effect-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* 摺紙模型容器 */
+        .origami-model {
+            width: 320px;
+            height: 320px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* SVG 渲染樣式 */
+        .origami-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+        }
+
+        .paper-face {
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center;
+        }
+
+        /* 金色效果 */
+        .gold-paper {
+            fill: url(#goldGradient);
+            stroke: rgba(255, 215, 0, 0.4);
+            stroke-width: 1;
+        }
+        .gold-paper-back {
+            fill: #7a5f00;
+            stroke: rgba(255, 215, 0, 0.2);
+            stroke-width: 1;
+        }
+
+        /* 粉色效果 */
+        .pink-paper {
+            fill: url(#pinkGradient);
+            stroke: rgba(255, 117, 140, 0.4);
+            stroke-width: 1;
+        }
+        .pink-paper-back {
+            fill: #992b45;
+            stroke: rgba(255, 117, 140, 0.2);
+            stroke-width: 1;
+        }
+
+        /* 輔助折線與提示點 */
+        .guide-line {
+            stroke: #00f2fe;
+            stroke-width: 1.5;
+            stroke-dasharray: 4 4;
+            opacity: 0.8;
+            animation: pulse 1.5s infinite;
+        }
+        .guide-line.pink-guide {
+            stroke: #ff758c;
+        }
+
+        .interactive-point {
+            fill: #00f2fe;
+            stroke: #fff;
+            stroke-width: 2;
+            cursor: pointer;
+            animation: bounce 1.5s infinite;
+            filter: drop-shadow(0 0 5px rgba(0, 242, 254, 0.8));
+        }
+
+        .interactive-point.pink-point {
+            fill: #ff758c;
+            filter: drop-shadow(0 0 5px rgba(255, 117, 140, 0.8));
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 0.9; }
+            100% { opacity: 0.4; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { r: 6; }
+            50% { r: 9; }
+        }
+
+        /* 動作操作按鈕區 */
+        .control-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 1px solid var(--border);
+            z-index: 12;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .control-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* 燒化按鈕（特別加強） */
+        .burn-btn {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            border: none;
+            box-shadow: 0 4px 15px rgba(255, 75, 43, 0.4);
+            color: white;
+            padding: 12px 28px;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            font-size: 1.05rem;
+            letter-spacing: 1px;
+        }
+
+        .burn-btn:hover:not(:disabled) {
+            box-shadow: 0 6px 20px rgba(255, 75, 43, 0.6), var(--neon-red);
+            background: linear-gradient(135deg, #ff4b2b 0%, #ff416c 100%);
+        }
+
+        /* 功德彈出飄浮動畫 */
+        .gongde-toast {
+            position: absolute;
+            color: #ff5e3a;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            font-size: 1.8rem;
+            pointer-events: none;
+            animation: floatUp 1.8s ease-out forwards;
+            text-shadow: 0 0 10px rgba(255, 94, 58, 0.6);
+            z-index: 100;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translate(-50%, 0) scale(0.8);
+                opacity: 0;
+            }
+            20% {
+                transform: translate(-50%, -40px) scale(1.2);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -150px) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* 回首頁連結 */
+        .back-link {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .back-link:hover {
+            color: #ffd700;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- 左側控制面板 -->
+        <div class="sidebar">
+            <div class="panel">
+                <div class="panel-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffd700"><path d="M12 2L2 22h20L12 2zm0 3.99L19.53 19H4.47L12 5.99zM13 16h-2v2h2v-2zm0-6h-2v4h2v-4z"/></svg>
+                    賽博摺紙中心
+                </div>
+                
+                <!-- 功德看板 -->
+                <div class="score-board">
+                    <div class="score-label">累積功德/陰德</div>
+                    <div class="score-value" id="gongde-counter">000000</div>
+                </div>
+
+                <!-- 選擇摺紙類型 -->
+                <div class="origami-selector">
+                    <button class="select-btn active" id="btn-yuanbao">
+                        <svg viewBox="0 0 24 24">
+                            <!-- 簡化元寶圖標 -->
+                            <path d="M2,18 C2,18 6,12 12,12 C18,12 22,18 22,18 L20,21 L4,21 Z M12,6 C10,6 8,8 8,10 C8,11 10,12 12,12 C14,12 16,11 16,10 C16,8 14,6 12,6 Z"/>
+                        </svg>
+                        金元寶
+                    </button>
+                    <button class="select-btn" id="btn-lotus">
+                        <svg viewBox="0 0 24 24">
+                            <!-- 簡化蓮花圖標 -->
+                            <path d="M12,2 C12,2 9,8 6,10 C9,11 11,14 12,20 C13,14 15,11 18,10 C15,8 12,2 12,2 Z"/>
+                        </svg>
+                        敬神蓮花
+                    </button>
+                </div>
+
+                <!-- 步驟指引說明 -->
+                <div class="step-info" id="step-info-panel">
+                    <div class="step-title">
+                        <span id="current-step-num">步驟 1 / 5</span>
+                        <span style="color: #ffd700;" id="origami-type-label">金元寶</span>
+                    </div>
+                    <div class="step-desc" id="current-step-desc">載入中...</div>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <a href="cyber-joss-paper.html" class="back-link">← 前往賽博燒金紙坊</a>
+            </div>
+        </div>
+
+        <!-- 互動控制區 -->
+        <div class="canvas-area">
+            <canvas id="effect-canvas"></canvas>
+            
+            <!-- 摺紙 3D 展示區 -->
+            <div class="origami-viewport">
+                <div class="origami-model" id="origami-model-container">
+                    <svg class="origami-svg" viewBox="0 0 200 200" id="origami-svg-element">
+                        <defs>
+                            <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ffe875" />
+                                <stop offset="50%" stop-color="#f2b000" />
+                                <stop offset="100%" stop-color="#b88600" />
+                            </linearGradient>
+                            <linearGradient id="pinkGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ff9ebb" />
+                                <stop offset="50%" stop-color="#ff4a77" />
+                                <stop offset="100%" stop-color="#b5123b" />
+                            </linearGradient>
+                        </defs>
+                        <!-- 動態生成摺紙的幾何圖形 -->
+                        <g id="svg-geometry"></g>
+                        <!-- 引導線與互動點 -->
+                        <g id="svg-guides"></g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 動作控制列 -->
+            <div class="control-bar">
+                <button class="control-btn" id="btn-prev" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    上一步
+                </button>
+                <button class="control-btn" id="btn-restart">
+                    重新開始
+                </button>
+                <button class="control-btn burn-btn" id="btn-burn" disabled>
+                    🔥 燒化迴向
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 音效合成器 (Web Audio API) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playRustleSound() {
+            // 合成對摺紙張的摩擦聲 (帶有高通濾波的白噪音)
+            const bufferSize = audioCtx.sampleRate * 0.15; // 0.15 秒
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+
+            const noiseNode = audioCtx.createBufferSource(buffer);
+            noiseNode.buffer = buffer;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.value = 1800; // 過濾掉低音，只留下沙沙聲
+
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+
+            noiseNode.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            noiseNode.start();
+        }
+
+        function playBellSound() {
+            // 合成宮廟磬聲 (兩個不同頻率的正弦波混音，並加上長衰減)
+            const now = audioCtx.currentTime;
+            
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(440, now); // 基音 A4
+            
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(443, now); // 微調頻差，產生拍音 (Wobble)
+            
+            gainNode.gain.setValueAtTime(0.2, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 2.0); // 2秒漸弱
+            
+            osc1.connect(gainNode);
+            osc2.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            osc1.start(now);
+            osc2.start(now);
+            
+            osc1.stop(now + 2.0);
+            osc2.stop(now + 2.0);
+        }
+
+        // --- 摺紙狀態與步驟幾何數據 ---
+        let currentType = 'yuanbao'; // 'yuanbao' 或 'lotus'
+        let currentStep = 0;
+        let gongde = parseInt(localStorage.getItem('origami_gongde') || '0', 10);
+        
+        // 更新功德顯示
+        function updateGongdeDisplay() {
+            const display = document.getElementById('gongde-counter');
+            display.textContent = String(gongde).padStart(6, '0');
+            localStorage.setItem('origami_gongde', gongde);
+        }
+        updateGongdeDisplay();
+
+        // 元寶各步驟 SVG 定義 (寬200, 高200，原點在中心 100,100)
+        const yuanbaoSteps = [
+            {
+                desc: "金紙準備。點擊黃金紙張中央的導引線，對齊折出摺痕。",
+                // 畫一塊正方形金紙
+                geometry: `
+                    <polygon class="paper-face gold-paper" points="40,40 160,40 160,160 40,160" />
+                `,
+                guides: `
+                    <line class="guide-line" x1="100" y1="40" x2="100" y2="160" />
+                    <circle class="interactive-point" cx="100" cy="100" r="8" onclick="nextStep()" />
+                `
+            },
+            {
+                desc: "將金紙由下往上對摺成一半的矩形。請點擊折角進行對摺。",
+                geometry: `
+                    <polygon class="paper-face gold-paper" points="40,100 160,100 160,160 40,160" />
+                    <polygon class="paper-face gold-paper-back" points="40,100 160,100 160,100 40,100" style="transform: rotateX(180deg); transform-origin: 100px 100px;" />
+                `,
+                guides: `
+                    <line class="guide-line" x1="40" y1="130" x2="160" y2="130" />
+                    <circle class="interactive-point" cx="100" cy="130" r="8" onclick="nextStep()" />
+                `
+            },
+            {
+                desc: "將左右兩側向內折成梯形，為元寶的底座定型。點擊左下與右下折點。",
+                geometry: `
+                    <polygon class="paper-face gold-paper" points="60,100 140,100 160,160 40,160" />
+                    <!-- 折角裝飾 -->
+                    <polygon class="paper-face gold-paper-back" points="40,160 60,100 40,100" />
+                    <polygon class="paper-face gold-paper-back" points="160,160 140,100 160,100" />
+                `,
+                guides: `
+                    <circle class="interactive-point" cx="50" cy="130" r="8" onclick="nextStep()" />
+                    <circle class="interactive-point" cx="150" cy="130" r="8" onclick="nextStep()" />
+                `
+            },
+            {
+                desc: "將元寶的兩邊帽沿往外摺起。點擊中間按鈕使帽沿翻開。",
+                geometry: `
+                    <!-- 主體 -->
+                    <polygon class="paper-face gold-paper" points="60,115 140,115 160,160 40,160" />
+                    <!-- 帽沿 -->
+                    <path class="paper-face gold-paper" d="M60,115 Q100,100 140,115 Q100,85 60,115 Z" />
+                    <path class="paper-face gold-paper-back" d="M40,160 Q100,175 160,160 Q100,190 40,160 Z" />
+                `,
+                guides: `
+                    <circle class="interactive-point" cx="100" cy="140" r="8" onclick="nextStep()" />
+                `
+            },
+            {
+                desc: "元寶摺製完成！功德金光閃爍。現在可以將其送入化爐，燒化迴向！",
+                geometry: `
+                    <!-- 3D 浮雕感的金元寶完成品 -->
+                    <g style="transform: scale(1.1); transform-origin: 100px 130px;">
+                        <!-- 元寶底部與兩側 -->
+                        <path class="paper-face gold-paper" d="M35,140 Q100,165 165,140 Q175,100 155,90 Q120,95 100,110 Q80,95 45,90 Q25,100 35,140 Z" style="filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.3));" />
+                        <!-- 中間的金塊隆起 -->
+                        <ellipse cx="100" cy="115" rx="30" ry="18" fill="url(#goldGradient)" stroke="#ffea75" stroke-width="1.5" />
+                        <ellipse cx="100" cy="110" rx="18" ry="10" fill="#ffe259" opacity="0.8" />
+                    </g>
+                `,
+                guides: ""
+            }
+        ];
+
+        // 蓮花各步驟 SVG 定義
+        const lotusSteps = [
+            {
+                desc: "蓮花紙準備。點擊正中心，將四個角向內摺折對齊中心線。",
+                geometry: `
+                    <polygon class="paper-face pink-paper" points="30,30 170,30 170,170 30,170" />
+                `,
+                guides: `
+                    <line class="guide-line pink-guide" x1="30" y1="30" x2="170" y2="170" />
+                    <line class="guide-line pink-guide" x1="170" y1="30" x2="30" y2="170" />
+                    <circle class="interactive-point pink-point" cx="100" cy="100" r="8" onclick="nextStep()" />
+                `
+            },
+            {
+                desc: "折成正方形。再次將外側新產生的四個角，往中心對摺。",
+                geometry: `
+                    <polygon class="paper-face pink-paper" points="100,30 170,100 100,170 30,100" />
+                `,
+                guides: `
+                    <circle class="interactive-point pink-point" cx="100" cy="100" r="8" onclick="nextStep()" />
+                `
+            },
+            {
+                desc: "紙張厚度變厚。點擊翻面，將蓮花紙翻轉到背面準備折花瓣基底。",
+                geometry: `
+                    <polygon class="paper-face pink-paper-back" points="100,30 170,100 100,170 30,100" style="transform: rotateY(180deg); transform-origin: 100px 100px;" />
+                `,
+                guides: `
+                    <circle class="interactive-point pink-point" cx="100" cy="100" r="8" onclick="nextStep()" />
+                `
+            },
+            {
+                desc: "在背面再次將四個角對準中心折下。點擊四邊的中點以壓實摺痕。",
+                geometry: `
+                    <polygon class="paper-face pink-paper" points="65,65 135,65 135,135 65,135" />
+                `,
+                guides: `
+                    <circle class="interactive-point pink-point" cx="100" cy="65" r="8" onclick="nextStep()" />
+                    <circle class="interactive-point pink-point" cx="100" cy="135" r="8" onclick="nextStep()" />
+                `
+            },
+            {
+                desc: "精細部分：點擊各角，從背面輕輕將花瓣拉起翻摺出來。",
+                geometry: `
+                    <polygon class="paper-face pink-paper" points="65,65 135,65 135,135 65,135" />
+                    <!-- 微微翻起的小花瓣 -->
+                    <path class="paper-face pink-paper" d="M65,65 L100,30 L135,65 M135,135 L100,170 L65,135" opacity="0.6"/>
+                    <path class="paper-face pink-paper" d="M65,65 L30,100 L65,135 M135,65 L170,100 L135,135" opacity="0.6"/>
+                `,
+                guides: `
+                    <circle class="interactive-point pink-point" cx="100" cy="30" r="8" onclick="nextStep()" />
+                    <circle class="interactive-point pink-point" cx="100" cy="170" r="8" onclick="nextStep()" />
+                `
+            },
+            {
+                desc: "敬神蓮花摺製完成！朵朵綻放，香氣四溢。現在可送入化爐，燒化迴向！",
+                geometry: `
+                    <!-- 美麗的綻放蓮花結構 -->
+                    <g style="transform: scale(1.1); transform-origin: 100px 100px;">
+                        <!-- 底層綠葉/底座 -->
+                        <path d="M100,45 Q70,75 50,100 Q70,125 100,155 Q130,125 150,100 Q130,75 100,45 Z" fill="#2d6a4f" opacity="0.6" />
+                        <path d="M50,100 Q75,70 100,50 Q125,70 150,100 Q125,130 100,150 Q75,130 50,100 Z" fill="#1b4332" opacity="0.5" />
+                        
+                        <!-- 蓮花外層瓣 -->
+                        <path class="paper-face pink-paper" d="M100,60 C75,80 60,110 60,130 C75,130 90,110 100,80 C110,110 125,130 140,130 C140,110 125,80 100,60 Z" />
+                        <path class="paper-face pink-paper" d="M60,100 C50,120 70,140 90,140 C85,120 80,100 60,100 Z" />
+                        <path class="paper-face pink-paper" d="M140,100 C150,120 130,140 110,140 C115,120 120,100 140,100 Z" />
+                        
+                        <!-- 內層璀璨花蕊/花心 -->
+                        <circle cx="100" cy="105" r="22" fill="url(#pinkGradient)" stroke="#fff" stroke-width="1" />
+                        <circle cx="100" cy="105" r="12" fill="#ffd700" opacity="0.9" style="filter: drop-shadow(0 0 5px #ffd700);" />
+                        <path d="M100,85 C95,95 90,105 100,115 C110,105 105,95 100,85 Z" fill="#fff" opacity="0.8" />
+                    </g>
+                `,
+                guides: ""
+            }
+        ];
+
+        // 渲染畫面的函數
+        function render() {
+            const steps = currentType === 'yuanbao' ? yuanbaoSteps : lotusSteps;
+            const stepData = steps[currentStep];
+            
+            // 填寫步驟說明與狀態
+            document.getElementById('current-step-num').textContent = `步驟 ${currentStep + 1} / ${steps.length}`;
+            document.getElementById('current-step-desc').textContent = stepData.desc;
+            
+            // 載入 SVG 幾何與引導
+            document.getElementById('svg-geometry').innerHTML = stepData.geometry;
+            document.getElementById('svg-guides').innerHTML = stepData.guides;
+
+            // 按鈕狀態控制
+            document.getElementById('btn-prev').disabled = currentStep === 0;
+            
+            const isFinished = currentStep === steps.length - 1;
+            const burnBtn = document.getElementById('btn-burn');
+            burnBtn.disabled = !isFinished;
+            
+            // 模型旋轉動畫效果（隨步驟增加微調角度，製造3D感）
+            const model = document.getElementById('origami-model-container');
+            const rotY = -15 + (currentStep * 8);
+            const rotX = 15 - (currentStep * 3);
+            model.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+        }
+
+        // 上一步 / 下一步
+        window.nextStep = function() {
+            const steps = currentType === 'yuanbao' ? yuanbaoSteps : lotusSteps;
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                playRustleSound();
+                render();
+            }
+        }
+
+        document.getElementById('btn-prev').addEventListener('click', () => {
+            if (currentStep > 0) {
+                currentStep--;
+                playRustleSound();
+                render();
+            }
+        });
+
+        document.getElementById('btn-restart').addEventListener('click', () => {
+            currentStep = 0;
+            playRustleSound();
+            render();
+        });
+
+        // 選擇類型切換
+        const btnYuanbao = document.getElementById('btn-yuanbao');
+        const btnLotus = document.getElementById('btn-lotus');
+        const stepInfoPanel = document.getElementById('step-info-panel');
+        const typeLabel = document.getElementById('origami-type-label');
+
+        btnYuanbao.addEventListener('click', () => {
+            if (currentType !== 'yuanbao') {
+                currentType = 'yuanbao';
+                currentStep = 0;
+                btnYuanbao.classList.add('active');
+                btnLotus.classList.remove('active');
+                btnLotus.classList.remove('pink');
+                stepInfoPanel.classList.remove('pink');
+                typeLabel.textContent = "金元寶";
+                typeLabel.style.color = "#ffd700";
+                playRustleSound();
+                render();
+            }
+        });
+
+        btnLotus.addEventListener('click', () => {
+            if (currentType !== 'lotus') {
+                currentType = 'lotus';
+                currentStep = 0;
+                btnLotus.classList.add('active');
+                btnLotus.classList.add('pink');
+                btnYuanbao.classList.remove('active');
+                stepInfoPanel.classList.add('pink');
+                typeLabel.textContent = "敬神蓮花";
+                typeLabel.style.color = "#ff758c";
+                playRustleSound();
+                render();
+            }
+        });
+
+        // --- 火焰與燒化粒子特效 (Canvas) ---
+        const canvas = document.getElementById('effect-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let isBurning = false;
+
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 8 + 4;
+                this.speedY = Math.random() * -4 - 2;
+                this.speedX = Math.random() * 4 - 2;
+                this.opacity = 1;
+                this.color = color;
+                this.decay = Math.random() * 0.02 + 0.015;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.opacity -= this.decay;
+                if (this.size > 0.2) this.size -= 0.1;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function createBurnEffect(targetX, targetY, isLotus) {
+            const colors = isLotus 
+                ? ['#ff4a77', '#ff8fa9', '#ffccd5', '#ffd700'] 
+                : ['#ffd700', '#ffae00', '#ff5e00', '#ff3700'];
+                
+            for (let i = 0; i < 8; i++) {
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particles.push(new Particle(targetX + Math.random() * 100 - 50, targetY + Math.random() * 100 - 50, color));
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (isBurning) {
+                const model = document.getElementById('origami-model-container');
+                const rect = model.getBoundingClientRect();
+                const canvasRect = canvas.getBoundingClientRect();
+                const targetX = rect.left - canvasRect.left + rect.width / 2;
+                const targetY = rect.top - canvasRect.top + rect.height / 2;
+                
+                // 持續產生火焰粒子
+                createBurnEffect(targetX, targetY, currentType === 'lotus');
+            }
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].opacity <= 0) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 燒化按鈕邏輯
+        document.getElementById('btn-burn').addEventListener('click', () => {
+            const burnBtn = document.getElementById('btn-burn');
+            burnBtn.disabled = true;
+            isBurning = true;
+            
+            // 紙張淡出效果
+            const model = document.getElementById('origami-model-container');
+            model.style.transition = "all 1.5s ease-out";
+            model.style.transform += " scale(0) rotate(180deg)";
+            model.style.opacity = "0";
+            
+            // 播放磬鐘聲與燃燒聲
+            playBellSound();
+            
+            // 1.5 秒後燃燒結束，顯示功德彈窗與結算
+            setTimeout(() => {
+                isBurning = false;
+                
+                // 增加功德
+                gongde += 100;
+                updateGongdeDisplay();
+                
+                // 彈出功德浮空特效
+                showGongdeToast();
+
+                // 重設狀態回到第一步
+                setTimeout(() => {
+                    model.style.transition = "none";
+                    model.style.transform = "scale(1) rotateX(15deg) rotateY(-15deg)";
+                    model.style.opacity = "1";
+                    currentStep = 0;
+                    render();
+                }, 800);
+
+            }, 1500);
+        });
+
+        // 飄出「功德 +100」文字
+        function showGongdeToast() {
+            const viewport = document.querySelector('.origami-viewport');
+            const toast = document.createElement('div');
+            toast.className = 'gongde-toast';
+            toast.textContent = '功德 +100';
+            
+            // 置中定位
+            toast.style.left = '50%';
+            toast.style.top = '50%';
+            
+            viewport.appendChild(toast);
+            
+            // 動畫結束後移除元素
+            setTimeout(() => {
+                toast.remove();
+            }, 1800);
+        }
+
+        // 首次初始化渲染
+        render();
+
+    </script>
+</body>
+</html>

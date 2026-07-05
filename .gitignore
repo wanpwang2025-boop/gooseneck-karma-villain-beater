@@ -1,0 +1,4 @@
+.gemini/
+.agents/
+.system_generated/
+*.log

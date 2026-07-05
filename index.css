@@ -1,0 +1,474 @@
+:root {
+    --bg-color: #121212;
+    --card-bg: rgba(45, 45, 45, 0.7);
+    --text-color: #ffffff;
+    --accent-color: #e63946;
+    --border-radius: 16px;
+    --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* 各主題變數 */
+body.zh-theme {
+    background-image: linear-gradient(rgba(20, 10, 10, 0.8), rgba(40, 10, 10, 0.95)), url("PIC/Zen_garden_warm_morning_sunlight_202607051842.jpeg");
+    --accent-color: #d62828;
+    --card-bg: rgba(60, 20, 20, 0.65);
+}
+
+body.jp-theme {
+    background-image: linear-gradient(rgba(15, 20, 20, 0.8), rgba(25, 35, 30, 0.95)), url("PIC/Zen_garden_warm_morning_sunlight_202607051842.jpeg");
+    --accent-color: #e85d04;
+    --card-bg: rgba(40, 50, 45, 0.65);
+}
+
+body.eu-theme {
+    background-image: linear-gradient(rgba(10, 10, 30, 0.8), rgba(20, 15, 45, 0.95)), url("PIC/Zen_garden_warm_morning_sunlight_202607051842.jpeg");
+    --accent-color: #7209b7;
+    --card-bg: rgba(30, 25, 60, 0.65);
+}
+
+/* 入口大廳背景 */
+body.portal-body {
+    background-image: linear-gradient(rgba(15, 15, 25, 0.75), rgba(10, 10, 15, 0.9)), url("PIC/Zen_garden_warm_morning_sunlight_202607051842.jpeg");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+body {
+    margin: 0;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    min-height: 100vh;
+    box-sizing: border-box;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 700px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+header {
+    text-align: center;
+    margin-top: 10px;
+}
+
+h1 {
+    font-size: 2.2rem;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+}
+
+.glow-text {
+    text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+}
+
+.subtitle {
+    color: #b3b3b3;
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* 返回首頁連結 */
+.back-link {
+    display: inline-block;
+    color: #aaa;
+    text-decoration: none;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+    transition: color 0.2s;
+}
+
+.back-link:hover {
+    color: #fff;
+}
+
+/* 進度條設計 */
+.progress-box {
+    background: var(--card-bg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    padding: 20px;
+    border-radius: var(--border-radius);
+    text-align: center;
+}
+
+.progress-box h2 {
+    font-size: 1.2rem;
+    margin-top: 0;
+    margin-bottom: 12px;
+    color: #e0e0e0;
+}
+
+.progress-bar-container {
+    background-color: rgba(255, 255, 255, 0.1);
+    height: 14px;
+    border-radius: 7px;
+    overflow: hidden;
+    margin-bottom: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, #f72585, #7209b7, #3f37c9);
+    height: 100%;
+    border-radius: 7px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.progress-text {
+    font-size: 0.9rem;
+    color: #ccc;
+    margin: 0;
+}
+
+/* 大廳卡片佈局 */
+.portal-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.portal-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: var(--card-bg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    padding: 20px;
+    border-radius: var(--border-radius);
+    text-decoration: none;
+    color: white;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.portal-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
+}
+
+.zh-card:hover {
+    box-shadow: 0 0 20px rgba(214, 40, 40, 0.3);
+}
+
+.jp-card:hover {
+    box-shadow: 0 0 20px rgba(232, 93, 4, 0.3);
+}
+
+.eu-card:hover {
+    box-shadow: 0 0 20px rgba(114, 9, 183, 0.3);
+}
+
+.villain-card:hover {
+    box-shadow: 0 0 20px rgba(229, 57, 53, 0.4);
+}
+
+.card-icon {
+    font-size: 3rem;
+}
+
+.card-info h3 {
+    margin: 0 0 6px 0;
+    font-size: 1.3rem;
+}
+
+.card-info p {
+    margin: 0 0 8px 0;
+    font-size: 0.9rem;
+    color: #ccc;
+}
+
+.card-progress {
+    font-size: 0.8rem;
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 4px 10px;
+    border-radius: 12px;
+    color: #eee;
+}
+
+/* 擲筊互動區 */
+.divination-section {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    padding: 40px 20px;
+    border-radius: var(--border-radius);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 25px;
+}
+
+.cup-display {
+    display: flex;
+    gap: 40px;
+    font-size: 5rem;
+    height: 120px;
+    align-items: center;
+    justify-content: center;
+}
+
+.cup {
+    transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    display: inline-block;
+}
+
+.cup.spinning-left {
+    animation: tossLeft 0.8s ease-out forwards;
+}
+
+.cup.spinning-right {
+    animation: tossRight 0.8s ease-out forwards;
+}
+
+@keyframes tossLeft {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    30% { transform: translate(-50px, -70px) rotate(240deg) scale(1.2); }
+    70% { transform: translate(-10px, 10px) rotate(480deg) scale(0.95); }
+    85% { transform: translate(-25px, -5px) rotate(520deg) scale(1.02); }
+    100% { transform: translate(-20px, 0px) rotate(var(--target-rot-l, 0deg)) scale(1); }
+}
+
+@keyframes tossRight {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    30% { transform: translate(50px, -70px) rotate(-240deg) scale(1.2); }
+    70% { transform: translate(10px, 10px) rotate(-480deg) scale(0.95); }
+    85% { transform: translate(20px, -5px) rotate(-520deg) scale(1.02); }
+    100% { transform: translate(20px, 0px) rotate(var(--target-rot-r, 0deg)) scale(1); }
+}
+
+.action-area p {
+    font-size: 1rem;
+    color: #ddd;
+    margin-bottom: 20px;
+}
+
+.action-area button {
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+    padding: 14px 40px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transition: all 0.2s;
+}
+
+.action-area button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.action-area button:active {
+    transform: translateY(1px);
+    opacity: 0.9;
+}
+
+/* 籤詩彈窗 */
+.fortune-section {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+}
+
+.fortune-section.hidden {
+    display: none !important;
+}
+
+.fortune-card {
+    background-color: #1e1e1e;
+    padding: 40px 30px;
+    border-radius: var(--border-radius);
+    width: 85%;
+    max-width: 420px;
+    text-align: center;
+    border: 3px double var(--accent-color);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    animation: zoomIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes zoomIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.fortune-card h3 {
+    margin-top: 0;
+    color: var(--accent-color);
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+}
+
+.fortune-card p {
+    font-size: 1.2rem;
+    line-height: 1.6;
+    margin: 20px 0;
+}
+
+.fortune-card .desc {
+    font-size: 0.95rem;
+    color: #bbb;
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+.fortune-card button {
+    margin-top: 25px;
+    background-color: var(--accent-color);
+    border: none;
+    color: white;
+    padding: 10px 30px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 20px;
+    transition: opacity 0.2s;
+}
+
+.fortune-card button:hover {
+    opacity: 0.9;
+}
+
+/* 圖鑑收集區 */
+.gallery-section {
+    background: var(--card-bg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    padding: 24px;
+    border-radius: var(--border-radius);
+}
+
+.gallery-section h2 {
+    font-size: 1.3rem;
+    margin-top: 0;
+    margin-bottom: 16px;
+    border-left: 4px solid var(--accent-color);
+    padding-left: 10px;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+/* 自訂捲軸樣式 */
+.gallery-grid::-webkit-scrollbar {
+    width: 6px;
+}
+.gallery-grid::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 3px;
+}
+.gallery-grid::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+}
+
+.gallery-item {
+    background-color: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 14px 8px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #777;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 90px;
+    box-sizing: border-box;
+    transition: all 0.2s;
+}
+
+.gallery-item.unlocked {
+    border-color: var(--accent-color);
+    color: var(--text-color);
+    background-color: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.gallery-item.unlocked strong {
+    color: var(--accent-color);
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+}
+
+.fortune-text-preview {
+    font-size: 0.75rem;
+    color: #ddd;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.fortune-desc-preview {
+    font-size: 0.7rem;
+    color: #aaa;
+    margin-top: 4px;
+}
+
+.lock-icon {
+    font-size: 1.5rem;
+    margin-bottom: 4px;
+    opacity: 0.4;
+}
+
+.reset-btn {
+    background-color: transparent;
+    border: none;
+    color: #888;
+    cursor: pointer;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    display: block;
+    margin: 15px auto 0 auto;
+    transition: color 0.2s;
+}
+
+.reset-btn:hover {
+    color: #fff;
+}
+
+/* 頁尾 */
+.portal-footer {
+    text-align: center;
+    margin-top: 10px;
+}

@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🕯️ 鵝頸橋下打小人 - 雙模式發洩事務所</title>
+    <!-- 引入神秘與恐怖感字體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Noto+Serif+TC:wght@600;900&family=Creepster&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #070a0e;
+            --panel-bg: rgba(12, 18, 26, 0.95);
+            --border-color: rgba(209, 180, 106, 0.25);
+            --accent-color: #e53935;
+            --accent-glow: rgba(229, 57, 53, 0.4);
+            --text-color: #e0e6ed;
+            --candle-fire: #ff6d00;
+            --gold-accent: #d1b46a;
+            --gold-glow: rgba(209, 180, 106, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Noto Serif TC', serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* 陰暗潮濕橋底背景氛圍 */
+        .bridge-underpass {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 50% 30%, rgba(13, 27, 42, 0.3) 0%, rgba(5, 8, 12, 0.95) 80%),
+                linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5));
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* 橋柱水泥質感 */
+        .bridge-pillar {
+            position: absolute;
+            width: 250px;
+            height: 100%;
+            background: linear-gradient(90deg, #121820 0%, #0d1217 60%, #050709 100%);
+            box-shadow: 20px 0 50px rgba(0,0,0,0.9);
+            z-index: 2;
+            opacity: 0.85;
+        }
+        .pillar-left { left: -50px; transform: skewX(-3deg); }
+        .pillar-right { right: -50px; transform: skewX(3deg); }
+
+        .moss-glow {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 15vh;
+            background: linear-gradient(0deg, rgba(20, 45, 25, 0.15) 0%, transparent 100%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .ceiling-pipe {
+            position: absolute;
+            top: 0;
+            left: 35%;
+            width: 80px;
+            height: 25px;
+            background: #090d12;
+            border-bottom-right-radius: 10px;
+            z-index: 2;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.8);
+        }
+
+        /* 主要遊戲舞台 */
+        .game-stage {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            height: 100%;
+            display: grid;
+            grid-template-columns: 320px 1fr 320px;
+            z-index: 5;
+            padding: 20px;
+            gap: 20px;
+            transition: z-index 0.3s;
+        }
+
+        /* 玻璃面板風格 - 升級黑曜石與熔金質感 */
+        .panel {
+            background: var(--panel-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.95), inset 0 1px 3px rgba(209, 180, 106, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 6;
+            overflow-y: auto;
+        }
+
+        .panel::-webkit-scrollbar {
+            width: 4px;
+        }
+        .panel::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+
+        /* 模式切換器 Segment Controls */
+        .mode-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 4px;
+            border-radius: 8px;
+            gap: 4px;
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: none;
+            color: #8895a5;
+            padding: 8px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .mode-btn.active {
+            background: var(--gold-accent);
+            color: #070a0e;
+            box-shadow: 0 2px 8px var(--gold-glow);
+        }
+
+        /* 理智值與流程專用 UI */
+        .sanity-container {
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sanity-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: #111;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .sanity-bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #2e7d32, #4caf50);
+            border-radius: 5px;
+            transition: width 0.3s, background 0.3s;
+        }
+
+        .sanity-bar.warning {
+            background: linear-gradient(90deg, #d32f2f, #e53935);
+            box-shadow: 0 0 8px rgba(229, 57, 53, 0.5);
+        }
+
+        /* 步驟指示器 */
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #8895a5;
+            background: rgba(0,0,0,0.3);
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+        .step-indicator span.active {
+            color: var(--gold-accent);
+            font-weight: bold;
+            text-shadow: 0 0 5px var(--gold-glow);
+        }
+
+        /* 手機板 RWD 設計 */
+        .mobile-toggle-btn {
+            display: none;
+            position: fixed;
+            top: 15px;
+            z-index: 1010;
+            background: rgba(209, 180, 106, 0.25);
+            border: 1.5px solid #d1b46a;
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            box-shadow: 0 0 15px rgba(209, 180, 106, 0.4);
+            font-family: inherit;
+            font-weight: bold;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+            transition: all 0.3s;
+        }
+        #toggleLeftBtn { left: 15px; }
+        #toggleRightBtn { right: 15px; }
+
+        .mobile-toggle-btn:hover {
+            background: rgba(209, 180, 106, 0.45);
+            box-shadow: 0 0 20px rgba(209, 180, 106, 0.7);
+        }
+
+        .drawer-close-btn {
+            display: none;
+            background: rgba(255, 60, 60, 0.15);
+            border: 1px solid var(--border-color);
+            color: #ff8a80;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: bold;
+            width: 100%;
+            text-align: center;
+        }
+
+        .drawer-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            z-index: 900;
+        }
+
+        @media (max-width: 900px) {
+            .mobile-toggle-btn {
+                display: block;
+            }
+            .drawer-close-btn {
+                display: block;
+            }
+            .game-stage {
+                grid-template-columns: 1fr;
+                padding: 10px;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                z-index: auto !important;
+            }
+            .sidebar-left {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                width: 300px;
+                max-width: 85vw;
+                z-index: 1000;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                border-radius: 0 12px 12px 0;
+                border-left: none;
+            }
+            .sidebar-right {
+                position: fixed;
+                right: 0;
+                top: 0;
+                bottom: 0;
+                width: 300px;
+                max-width: 85vw;
+                z-index: 1000;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+                border-radius: 12px 0 0 12px;
+                border-right: none;
+            }
+            .sidebar-left.open, .sidebar-right.open {
+                transform: translateX(0);
+            }
+            .drawer-backdrop.active {
+                display: block;
+            }
+            .center-stage {
+                padding: 60px 0 10px 0;
+                height: 100%;
+                justify-content: space-around;
+            }
+            .canvas-container {
+                height: calc(100vh - 240px);
+                margin: 5px 0;
+            }
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cinzel', 'Noto Serif TC', serif;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: #ff3d3d;
+            text-shadow: 0 0 10px var(--accent-glow);
+            border-bottom: 2px dashed var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            color: var(--gold-accent);
+            border-bottom: 1px solid rgba(209, 180, 106, 0.2);
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: #a0aab5;
+        }
+
+        input[type="text"] {
+            background: rgba(5, 8, 12, 0.9);
+            border: 1px solid rgba(209, 180, 106, 0.2);
+            color: #fff;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--gold-accent);
+            box-shadow: 0 0 8px var(--gold-glow);
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(209, 180, 106, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .upload-area:hover {
+            border-color: var(--gold-accent);
+            background: rgba(209, 180, 106, 0.05);
+        }
+
+        .preview-canvas {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid var(--gold-accent);
+            background: #111;
+            object-fit: cover;
+            display: none;
+            box-shadow: 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        /* 小人選擇卡片 */
+        .character-selector {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .char-card {
+            background: rgba(10, 15, 23, 0.8);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .char-card:hover {
+            border-color: rgba(209, 180, 106, 0.4);
+            transform: translateX(3px);
+        }
+
+        .char-card.active {
+            border-color: var(--accent-color);
+            background: rgba(229, 57, 53, 0.1);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .char-icon {
+            font-size: 1.8rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.02);
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .char-desc h4 {
+            color: var(--gold-accent);
+            font-size: 0.95rem;
+            margin-bottom: 2px;
+        }
+        .char-desc p {
+            font-size: 0.75rem;
+            color: #8895a5;
+        }
+
+        .center-stage {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            padding: 20px 0;
+        }
+
+        /* 鵝頸橋底水泥橫樑與懸掛符咒 */
+        .bridge-ceiling {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(180deg, #0d1217 0%, #070a0e 100%);
+            border-bottom: 2px solid rgba(255, 60, 60, 0.15);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.9);
+            z-index: 3;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 40px;
+        }
+
+        .talisman-hang {
+            width: 24px;
+            height: 80px;
+            background: #ffd54f;
+            border: 1px solid #ffb300;
+            color: #d32f2f;
+            font-size: 0.65rem;
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            font-weight: 900;
+            text-align: center;
+            box-shadow: 2px 5px 10px rgba(0,0,0,0.5);
+            transform-origin: top center;
+            animation: sway 2.5s infinite ease-in-out alternate;
+            padding: 5px 0;
+            letter-spacing: 2px;
+            opacity: 0.85;
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 4px;
+        }
+        .talisman-hang:nth-child(2) {
+            height: 100px;
+            animation-duration: 3.2s;
+            animation-delay: -0.5s;
+        }
+        .talisman-hang:nth-child(3) {
+            height: 70px;
+            animation-duration: 2.8s;
+            animation-delay: -1.2s;
+        }
+
+        @keyframes sway {
+            0% { transform: rotate(-5deg); }
+            100% { transform: rotate(5deg); }
+        }
+
+        /* 蠟燭與神壇 */
+        .altar {
+            width: 100%;
+            max-width: 450px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 10px 40px;
+            z-index: 10;
+        }
+
+        .candle-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .candle {
+            width: 16px;
+            height: 80px;
+            background: linear-gradient(180deg, #d32f2f 0%, #b71c1c 100%);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .candle-wick {
+            width: 2px;
+            height: 8px;
+            background: #333;
+            position: absolute;
+            top: -8px;
+            left: 7px;
+        }
+
+        .flame {
+            width: 12px;
+            height: 24px;
+            background: radial-gradient(circle at 50% 80%, #ffeb3b 20%, var(--candle-fire) 60%, transparent 100%);
+            border-radius: 50% 50% 20% 20% / 60% 60% 40% 40%;
+            position: absolute;
+            top: -24px;
+            left: 2px;
+            animation: flicker 0.15s infinite alternate ease-in-out;
+            transform-origin: center bottom;
+            box-shadow: 0 0 20px var(--candle-fire);
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .flame.extinguished {
+            opacity: 0;
+            pointer-events: auto; /* 允許點擊重燃 */
+        }
+
+        .candle::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: -2px;
+            width: 20px;
+            height: 10px;
+            background: rgba(183, 28, 28, 0.8);
+            border-radius: 50%;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(0.9) rotate(-3deg); opacity: 0.8; }
+            50% { transform: scale(1.15) rotate(4deg); opacity: 1; }
+            100% { transform: scale(0.95) rotate(-1deg); opacity: 0.9; }
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 480px;
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            z-index: 10;
+        }
+
+        #gameCanvas {
+            background: transparent;
+            cursor: crosshair;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* 熄燭黑暗遮罩 */
+        .blackout-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.93);
+            pointer-events: none;
+            z-index: 15;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            color: #d32f2f;
+            font-weight: 900;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(211, 47, 47, 0.8);
+        }
+
+        .blackout-overlay.active {
+            display: flex;
+        }
+
+        /* 統計 */
+        .stats-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            text-align: center;
+        }
+
+        .stat-card {
+            background: rgba(5,8,12,0.6);
+            border: 1px solid rgba(255,60,60,0.1);
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        .stat-card span {
+            display: block;
+        }
+
+        .stat-val {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #e53935;
+            text-shadow: 0 0 5px rgba(229,57,53,0.3);
+            font-family: 'Cinzel', serif;
+        }
+
+        .stat-lbl {
+            font-size: 0.75rem;
+            color: #8895a5;
+            margin-top: 2px;
+        }
+
+        /* 按鈕 */
+        .btn {
+            background: linear-gradient(180deg, #d32f2f 0%, #b71c1c 100%);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(183, 28, 28, 0.4);
+        }
+
+        .btn:hover {
+            background: linear-gradient(180deg, #ff3d3d 0%, #d32f2f 100%);
+            box-shadow: 0 4px 15px rgba(255, 61, 61, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background: rgba(20, 30, 45, 0.8);
+            color: var(--gold-accent);
+            border: 1px solid rgba(209, 180, 106, 0.3);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(30, 45, 65, 0.9);
+            box-shadow: 0 0 10px rgba(209, 180, 106, 0.2);
+            color: #fff;
+        }
+
+        .sound-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 22px;
+        }
+
+        .switch input { 
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #222;
+            transition: .3s;
+            border-radius: 34px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #8895a5;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #b71c1c;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+            background-color: #fff;
+        }
+
+        .charm-banner {
+            border: 1px solid #ffd54f;
+            background: rgba(255, 213, 79, 0.05);
+            padding: 10px;
+            border-radius: 6px;
+            color: #ffd54f;
+            font-size: 0.75rem;
+            line-height: 1.4;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .charm-text {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #ffd54f;
+            background: rgba(0,0,0,0.3);
+            padding: 5px 2px;
+            border-radius: 3px;
+            border: 1px solid rgba(255, 213, 79, 0.4);
+        }
+
+        .toast-hint {
+            position: absolute;
+            bottom: 10%;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--accent-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #fff;
+            animation: breathe 2s infinite alternate ease-in-out;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* 懺悔與因果抉擇彈出窗 */
+        .confess-modal {
+            position: absolute;
+            width: 85%;
+            max-width: 380px;
+            background: rgba(10, 15, 22, 0.95);
+            border: 2px solid var(--gold-accent);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.95);
+            text-align: center;
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            gap: 18px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .confess-bubble {
+            background: rgba(0,0,0,0.5);
+            border: 1px dashed rgba(209, 180, 106, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            color: #ff8a80;
+            font-style: italic;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* 由來科普捲軸 */
+        .scroll-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            background: #e6dfc7; /* 復古羊皮紙色 */
+            color: #2c1d11;
+            border: 8px double #8d6e63;
+            border-radius: 12px;
+            padding: 30px 20px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.9);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+            font-family: inherit;
+        }
+
+        .scroll-modal h2 {
+            color: #5d4037;
+            border-bottom: 2px solid #8d6e63;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .scroll-content {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .scroll-content p strong {
+            color: #8d6e63;
+        }
+
+        /* 語意遮罩 */
+        .audio-init-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 8, 12, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 30px;
+            text-align: center;
+            gap: 20px;
+        }
+
+        .audio-init-card {
+            max-width: 400px;
+            background: #0d131a;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.9);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .audio-init-card h2 {
+            color: #ff3d3d;
+            font-size: 1.4rem;
+        }
+
+        .audio-init-card p {
+            font-size: 0.85rem;
+            color: #a0aab5;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 橋底環境氛圍 -->
+    <div class="bridge-underpass"></div>
+    <div class="bridge-pillar pillar-left"></div>
+    <div class="bridge-pillar pillar-right"></div>
+    <div class="moss-glow"></div>
+    <div class="ceiling-pipe" id="drippingPipe"></div>
+
+    <!-- 點擊以啟動音訊的遮罩與一開始選取模式 -->
+    <div class="audio-init-overlay" id="audioOverlay">
+        <div class="audio-init-card">
+            <h2>🕯️ 選擇打小人模式 🕯️</h2>
+            <p style="margin-bottom: 15px;">請選擇發洩方式進入事務所：</p>
+            
+            <div class="form-group" style="width: 100%; text-align: left; margin-bottom: 18px;">
+                <label style="color: var(--gold-accent); font-size: 0.8rem; font-weight: bold;">🎯 小人姓名 (選填)</label>
+                <input type="text" id="welcomeTargetName" style="width: 100%; font-size: 0.85rem; padding: 8px;" placeholder="填寫您要痛擊的對象姓名" value="無良上司">
+            </div>
+
+            <button class="btn" style="width: 100%; margin-bottom: 10px;" onclick="selectInitialMode('ritual')">🕯️ 進入民俗儀式模式 (有配音/有步驟)</button>
+            <button class="btn btn-secondary" style="width: 100%;" onclick="selectInitialMode('stress')">⚡ 進入純發洩模式 (痛打唉唉叫)</button>
+            <div style="margin-top: 15px; font-size: 0.8rem; display: flex; gap: 8px; align-items: center; justify-content: center;">
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #a0aab5;">
+                    <input type="checkbox" id="initSoundCheck" checked style="accent-color: #d1b46a;">
+                    開啟音訊 (阿婆配音與環境音)
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- 步驟一：立契大書 (民俗儀式入口 Gating Panel) -->
+    <div class="audio-init-overlay" id="ritualStartOverlay" style="display: none;">
+        <div class="audio-init-card" style="max-width: 420px; border: 2.5px solid var(--gold-accent); padding: 25px;">
+            <h2>✍️ 步驟一：立契稟告書</h2>
+            <p style="font-size:0.8rem; color:#a0aab5; margin-bottom: 15px; line-height: 1.4;">在神明面前寫下小人姓名與八字，完成立契：</p>
+            
+            <div class="form-group" style="width: 100%; text-align: left; margin-bottom: 12px;">
+                <label style="color: var(--gold-accent); font-weight: bold; font-size: 0.8rem;">小人姓名</label>
+                <input type="text" id="initTargetName" style="width: 100%; font-size: 0.9rem;" value="無良上司">
+            </div>
+            
+            <div class="form-group" style="width: 100%; text-align: left; margin-bottom: 12px;">
+                <label style="color: var(--gold-accent); font-weight: bold; font-size: 0.8rem;">生辰八字</label>
+                <input type="text" id="initTargetEight" style="width: 100%; font-size: 0.9rem;" value="生辰不詳 怨念自找">
+            </div>
+
+            <div class="form-group" style="width: 100%; margin-bottom: 18px;">
+                <label style="color: var(--gold-accent); font-weight: bold; font-size: 0.8rem;">導入小人照片面容 (選填)</label>
+                <div class="upload-area" onclick="document.getElementById('initPhotoInput').click()" style="padding: 10px; border-style: dashed;">
+                    <span style="font-size: 0.75rem; color:#8895a5;">點擊上傳面容照片</span>
+                    <input type="file" id="initPhotoInput" accept="image/*" style="display:none;" onchange="handleInitPhotoUpload(this)">
+                </div>
+            </div>
+
+            <button class="btn" style="width: 100%;" onclick="confirmInitialContract()">立契成，進入打擊畫面</button>
+        </div>
+    </div>
+
+    <!-- 儀式由來科普捲軸 -->
+    <div class="scroll-modal" id="historyScroll">
+        <h2>📜 鵝頸橋底打小人由來</h2>
+        <div class="scroll-content">
+            <p><strong>1. 民俗由來（驚蟄祭虎）</strong><br>打小人儀式源自華南民間傳說，特別以每年二十四節氣的「驚蟄」最為盛行。此時春雷初動，冬眠的蛇蟲鼠蟻與口舌是非之「小人」開始甦醒。為了祈求整年平安，人們會在此日進行祭祀。</p>
+            <p><strong>2. 橋底設壇的奧秘</strong><br>香港鵝頸橋底是極佳的「打小人三叉路口」。橋底陰暗、水汽聚集、且上方車流帶來巨大的「壓迫煞氣」，民俗上認為此處最容易藉由煞氣壓制小人，並與陰間鬼神溝通。</p>
+            <p><strong>3. 祭白虎與餵食生肉</strong><br>傳說驚蟄當天白虎星君會開口傷人。儀式中設置紙紮白虎，神婆會將「生肥豬肉」塗抹在白虎嘴上，代表「餵飽白虎使其不再作惡開口傷人」，以此化解血光之災。</p>
+            <p><strong>4. 因果禁忌與神道</strong><br>儀式講求敬畏。神座與長明燈代表光明與庇祐，嚴禁隨意拍打或褻瀆，否則將招致業障反噬、理智受創。</p>
+        </div>
+        <button class="btn" style="margin-top: 20px; background:#5d4037;" onclick="closeHistoryScroll()">合上捲軸</button>
+    </div>
+
+    <!-- 手機板懸浮切換按鈕 -->
+    <button class="mobile-toggle-btn" id="toggleLeftBtn" onclick="toggleDrawer('left')">⚙️ 參數設定</button>
+    <button class="mobile-toggle-btn" id="toggleRightBtn" onclick="toggleDrawer('right')">👹 怨念小人</button>
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeAllDrawers()"></div>
+
+    <!-- 遊戲主舞台 -->
+    <div class="game-stage">
+        
+        <!-- 左側面板：客製化與模式設定 -->
+        <aside class="panel sidebar-left" id="sidebarLeft">
+            <h1>🕯️ 詭異打小人</h1>
+
+            <!-- 模式選擇 -->
+            <section class="form-group">
+                <h2>🎛️ 事務所模式切換</h2>
+                <div class="mode-selector">
+                    <button class="mode-btn active" id="btnModeRitual" onclick="changeGameMode('ritual')">民俗儀式</button>
+                    <button class="mode-btn" id="btnModeStress" onclick="changeGameMode('stress')">純發洩</button>
+                </div>
+            </section>
+
+            <!-- 稟告面板 -->
+            <section class="form-group" id="sectInput">
+                <h2>✍️ 步驟一：立契稟告</h2>
+                <div class="form-group" style="margin-top:5px;">
+                    <label for="targetName">小人姓名</label>
+                    <input type="text" id="targetName" placeholder="填寫姓名 (例：無良上司)" value="無良上司">
+                </div>
+                <div class="form-group">
+                    <label for="targetEight">生辰八字</label>
+                    <input type="text" id="targetEight" placeholder="或填「生辰不詳，怨念自找」" value="生辰不詳 怨念自找">
+                </div>
+                <button class="btn btn-secondary" onclick="startRitualStep()" id="btnStartRitual">開始立契儀式</button>
+            </section>
+
+            <section class="form-group">
+                <h2>📸 剪影照片導入</h2>
+                <div class="upload-area" onclick="document.getElementById('photoInput').click()">
+                    <span style="font-size: 0.8rem; color:#8895a5;">點擊上傳面容照片</span>
+                    <br><span style="font-size:0.7rem; color:#e53935; opacity:0.7;">(100% 前端隱私濾鏡處理)</span>
+                    <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(this)">
+                </div>
+                <div class="upload-preview-container">
+                    <canvas id="previewCanvas" class="preview-canvas" width="120" height="120"></canvas>
+                </div>
+            </section>
+
+            <section class="sound-controls">
+                <h2>🎛️ 靈異氛圍設定</h2>
+                <div class="control-row">
+                    <span>啟用靈異音效/語音</span>
+                    <label class="switch">
+                        <input type="checkbox" id="soundSwitch" checked onchange="toggleSound(this)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="control-row">
+                    <span>背景環境音 (滴水/風聲)</span>
+                    <label class="switch">
+                        <input type="checkbox" id="ambientSwitch" checked onchange="toggleAmbient(this)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </section>
+
+            <button class="btn btn-secondary" style="margin-top:5px;" onclick="openHistoryScroll()">📖 查看打小人由來</button>
+            <button class="drawer-close-btn" style="margin-top:auto;" onclick="closeAllDrawers()">確認設定並關閉</button>
+        </aside>
+
+        <!-- 中央：打擊 Canvas 區域 -->
+        <main class="center-stage">
+            <div class="bridge-ceiling">
+                <div class="talisman-hang">敕令收賊</div>
+                <div class="talisman-hang">辟邪消災</div>
+                <div class="talisman-hang">保命護身</div>
+            </div>
+
+            <!-- 流程進度條 (僅儀式模式顯示) -->
+            <div class="step-indicator" id="stepIndicator" style="width:90%; margin-top:55px;">
+                <span class="active" id="step1">1.稟告</span>
+                <span id="step2">2.痛擊</span>
+                <span id="step3">3.祭虎</span>
+                <span id="step4">4.化寶</span>
+                <span id="step5">5.祈福</span>
+            </div>
+
+            <div class="canvas-container">
+                <!-- 熄燭黑暗遮罩 -->
+                <div class="blackout-overlay" id="blackoutOverlay">
+                    🕯️ 燭火已被打熄！請點擊下方蠟燭重新點亮！ 🕯️
+                </div>
+                
+                <canvas id="gameCanvas"></canvas>
+                <div class="toast-hint" id="clickHint">點擊紙人進行痛擊！</div>
+
+                <!-- 懺悔告解與因果抉擇彈出窗 -->
+                <div class="confess-modal" id="confessModal">
+                    <h3 style="color:#d1b46a;">👹 小人魂魄告解 👹</h3>
+                    <div class="confess-bubble" id="confessText">
+                        「對不起...我不該背叛你...求求你放過我...」
+                    </div>
+                    <p style="font-size:0.8rem; color:#8895a5;">因果輪迴，您的決定是？</p>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <button class="btn" style="background:linear-gradient(to bottom, #4caf50, #2e7d32);" onclick="chooseKarma('forgive')">原諒超渡</button>
+                        <button class="btn" onclick="chooseKarma('punish')">懲戒封印</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 神壇/蠟燭 -->
+            <div class="altar">
+                <div class="candle-container">
+                    <div class="candle">
+                        <div class="flame" id="flame0" onclick="relightCandle(0)"></div>
+                        <div class="candle-wick"></div>
+                    </div>
+                    <span style="font-size: 0.7rem; color:#a0aab5; margin-top:5px;">左主香火</span>
+                </div>
+                
+                <div class="candle-container">
+                    <div class="candle">
+                        <div class="flame" id="flame1" onclick="relightCandle(1)"></div>
+                        <div class="candle-wick"></div>
+                    </div>
+                    <span style="font-size: 0.7rem; color:#a0aab5; margin-top:5px;">右主長明</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- 右側面板：小人型態與統計 -->
+        <aside class="panel sidebar-right" id="sidebarRight">
+            
+            <!-- 理智值面板 (僅儀式模式顯示) -->
+            <section class="sanity-container" id="sanitySect">
+                <div class="control-row">
+                    <span style="color:#ff8a80; font-weight:bold; font-size:0.85rem;">理智值 (Sanity)</span>
+                    <span id="sanityValue" style="font-family:'Cinzel'; color:#ff8a80; font-weight:bold;">100%</span>
+                </div>
+                <div class="sanity-bar-bg">
+                    <div class="sanity-bar" id="sanityBar"></div>
+                </div>
+            </section>
+
+            <h2>👹 選擇受刑紙人</h2>
+            
+            <div class="character-selector">
+                <div class="char-card active" onclick="selectCharacter('wraith')" id="card-wraith">
+                    <div class="char-icon">🕷️</div>
+                    <div class="char-desc">
+                        <h4>奪運怨靈</h4>
+                        <p>纏繞命運紅線，打斷以解怨</p>
+                    </div>
+                </div>
+
+                <div class="char-card" onclick="selectCharacter('mud')" id="card-mud">
+                    <div class="char-icon">🗿</div>
+                    <div class="char-desc">
+                        <h4>背刺泥偶</h4>
+                        <p>滿身辦公室刺針，拍入洩憤</p>
+                    </div>
+                </div>
+
+                <div class="char-card" onclick="selectCharacter('infant')" id="card-infant">
+                    <div class="char-icon">👶</div>
+                    <div class="char-desc">
+                        <h4>嬰怨紙紮</h4>
+                        <p>背景伴隨尖銳哭笑，極度邪門</p>
+                    </div>
+                </div>
+            </div>
+
+            <section class="form-group" style="margin-top: auto; gap: 8px;">
+                <h2>📊 發洩因果統計</h2>
+                <div class="stats-box">
+                    <div class="stat-card">
+                        <span class="stat-val" id="totalHits">0</span>
+                        <span class="stat-lbl">痛擊總次數</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-val" id="spiritLevel">0%</span>
+                        <span class="stat-lbl">怨念消解率</span>
+                    </div>
+                </div>
+                <button class="btn" style="margin-top: 5px;" onclick="resetSave()">洗滌因果 (重置)</button>
+                <a href="index.html" class="btn btn-secondary">返回占卜大廳</a>
+            </section>
+
+            <div class="charm-banner">
+                <div class="charm-text">天官賜福</div>
+                <p style="margin: 0; font-size: 0.7rem;">口打小人，除惡去怨。口訣在天，神明在旁。打到身敗名裂，好人一生平安。</p>
+            </div>
+
+            <button class="drawer-close-btn" onclick="closeAllDrawers()">開始打小人</button>
+        </aside>
+    </div>
+
+    <script>
+        // --- 狀態定義 ---
+        let currentMode = 'ritual'; // ritual, stress
+        let ritualStep = 1; // 1: 稟告, 2: 痛擊, 3: 祭虎, 4: 化寶, 5: 祈福 (結算)
+        
+        let currentCharacter = 'wraith'; 
+        let totalHits = parseInt(localStorage.getItem('beat_villain_hits')) || 0;
+        let activeSound = true;
+        let activeAmbient = true;
+
+        // 蠟燭狀態
+        let candlesLit = [true, true];
+
+        // 理智值
+        let sanity = 100;
+
+        // 音訊上下文
+        let audioCtx = null;
+        let ambientDroneNode = null;
+        let ambientDripTimer = null;
+
+        // Web Speech API
+        let cantoneseVoice = null;
+
+        // Canvas 與渲染狀態
+        let canvas = document.getElementById('gameCanvas');
+        let ctx = canvas.getContext('2d');
+        let particles = [];
+        let curseTexts = [];
+        let hitVibration = 0; 
+        let hitProgress = 0; // 當前消解率進度
+        let customImage = null; 
+
+        // 豬肉拖曳狀態 (祭白虎)
+        let porkIcon = { x: 80, y: 350, r: 25, isDragging: false, targetX: 300, targetY: 300 };
+        let isTigerFed = false;
+
+        // 拖鞋打擊動畫
+        let shoeAnim = { active: false, x: 0, y: 0, angle: 0, timer: 0 };
+
+        // 怨靈紅線
+        let redThreads = [
+            { id: 1, p1: {x: -40, y: -50}, p2: {x: 40, y: 50}, broken: false },
+            { id: 2, p1: {x: 40, y: -50}, p2: {x: -40, y: 50}, broken: false },
+            { id: 3, p1: {x: -60, y: 0}, p2: {x: 60, y: 0}, broken: false },
+            { id: 4, p1: {x: 0, y: -70}, p2: {x: 0, y: 70}, broken: false }
+        ];
+
+        // 泥偶刺針
+        let mudPins = [
+            { x: -30, y: -60, depth: 0, maxDepth: 20 },
+            { x: 30, y: -30, depth: 0, maxDepth: 20 },
+            { x: -20, y: 10, depth: 0, maxDepth: 20 },
+            { x: 20, y: 50, depth: 0, maxDepth: 20 },
+            { x: -10, y: 80, depth: 0, maxDepth: 20 }
+        ];
+
+        // 嬰靈手印
+        let babyPrints = [];
+
+        // 廣東口訣與受擊唉唉叫對白
+        const curses = [
+            "打你個小人頭！等你成生無出路！",
+            "打你個小人手！等你成生無定抖！",
+            "打你個小人腳！等你有路無得走！",
+            "打你個小人面！等你成生無人見！",
+            "打你個小人肚！等你有食無定吐！"
+        ];
+
+        const screams = [
+            "哎呀！",
+            "好痛呀！",
+            "救命呀！",
+            "我不敢啦！",
+            "唔好打啦！"
+        ];
+
+        // 心理診斷庫
+        const diagnoses = [
+            { title: "防衛性超脫 (Defensive Detachment)", text: "你打得急促而決絕，最後選擇了『原諒』。你內心承受了極大的不公，卻溫柔地放過了自己。這代表你擅長轉化恨意，追求自我心靈的和解。" },
+            { title: "執念性投射 (Obsessive Projection)", text: "你打擊速度極快，且最後選擇『懲戒』。你具備極強的嫉惡如仇性格，不容許半點背叛。這表示你在生活中遭受了嚴重的防禦機制破壞，必須藉由物理上的終結來取得控制感。" },
+            { title: "理性壓抑與釋放 (Rationalized Release)", text: "你打得緩慢而有節奏，甚至偏向祭典儀式本身。你選擇『原諒』表示你正以高度的超我（Superego）在壓抑憤怒，藉由儀式將日常焦慮進行無害化處理。" },
+            { title: "狂躁反擊防衛 (Manic Counterattack)", text: "你不肯祭拜白虎，任由理智崩潰，最後選擇『懲戒』。這屬於心理學上的『主動反擊機制』。你拒絕與環境妥協，習慣用燃燒執念的方式與困境硬碰硬。" }
+        ];
+
+        // --- 初始化語音庫 (粵語聲優) ---
+        function loadVoices() {
+            if (typeof speechSynthesis === 'undefined') return;
+            const voices = speechSynthesis.getVoices();
+            // 先尋找 zh-HK
+            cantoneseVoice = voices.find(v => v.lang.includes('HK') || v.lang.includes('hk') || v.lang.includes('cantonese'));
+            // 沒有的話降級使用 zh-TW 或其他中文
+            if (!cantoneseVoice) {
+                cantoneseVoice = voices.find(v => v.lang.includes('ZH') || v.lang.includes('zh') || v.lang.includes('CN') || v.lang.includes('cn'));
+            }
+        }
+
+        if (typeof speechSynthesis !== 'undefined') {
+            speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        function speakText(text, isScream = false) {
+            if (!activeSound || typeof speechSynthesis === 'undefined') return;
+            try {
+                speechSynthesis.cancel(); // 立即中斷前一個配音，防止連擊時堆疊卡死
+                const utterance = new SpeechSynthesisUtterance(text);
+                if (cantoneseVoice) {
+                    utterance.voice = cantoneseVoice;
+                }
+                
+                if (isScream) {
+                    // 純發洩唉唉叫：音調調高，速度稍快，聽起來滑稽求饒
+                    utterance.pitch = 1.6;
+                    utterance.rate = 1.25;
+                } else {
+                    // 傳統神婆：低沉平緩，充滿怨念與神秘
+                    utterance.pitch = 0.85;
+                    utterance.rate = 0.95;
+                }
+                speechSynthesis.speak(utterance);
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        // --- 模式切換與初始化 ---
+        function changeGameMode(mode) {
+            currentMode = mode;
+            document.getElementById('btnModeRitual').classList.toggle('active', mode === 'ritual');
+            document.getElementById('btnModeStress').classList.toggle('active', mode === 'stress');
+
+            const indicator = document.getElementById('stepIndicator');
+            const sanitySect = document.getElementById('sanitySect');
+            const sectInput = document.getElementById('sectInput');
+
+            if (mode === 'stress') {
+                // 純發洩模式：隱藏理智、步驟指示器，恢復所有蠟燭與畫面
+                indicator.style.display = 'none';
+                sanitySect.style.display = 'none';
+                sectInput.style.display = 'none'; // 免去稟告，直接開扁
+                
+                relightCandle(0, true);
+                relightCandle(1, true);
+                sanity = 100;
+                document.getElementById('clickHint').style.display = 'block';
+                document.getElementById('clickHint').textContent = "純發洩模式：儘管大力痛扁！";
+                
+                closeAllDrawers();
+            } else {
+                // 儀式模式：還原為步驟一
+                indicator.style.display = 'flex';
+                sanitySect.style.display = 'block';
+                sectInput.style.display = 'flex';
+                
+                ritualStep = 1;
+                updateRitualStepUI();
+                
+                // 自動展開左側立契面板，供船長一開始輸入
+                document.getElementById('sidebarLeft').classList.add('open');
+                document.getElementById('drawerBackdrop').classList.add('active');
+                if (window.innerWidth <= 900) {
+                    document.getElementById('toggleLeftBtn').style.setProperty('display', 'none', 'important');
+                    document.getElementById('toggleRightBtn').style.setProperty('display', 'none', 'important');
+                }
+            }
+            selectCharacter(currentCharacter);
+        }
+
+        function startRitualStep() {
+            if (currentMode !== 'ritual') return;
+            ritualStep = 2; // 進入痛擊步驟
+            updateRitualStepUI();
+            closeAllDrawers();
+            speakText("起契！奉請神明，打退小人！");
+        }
+
+        function updateRitualStepUI() {
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById(`step${i}`);
+                if (el) el.classList.toggle('active', ritualStep === i);
+            }
+
+            const clickHint = document.getElementById('clickHint');
+            if (ritualStep === 2) {
+                clickHint.style.display = 'block';
+                clickHint.textContent = "步驟二：點擊部位進行痛擊！";
+            } else if (ritualStep === 3) {
+                clickHint.style.display = 'block';
+                clickHint.textContent = "步驟三：拖曳左側的「肥豬肉」塗抹白虎的嘴巴！";
+                // 重置肥肉坐標
+                porkIcon.x = 80;
+                porkIcon.y = 350;
+                porkIcon.isDragging = false;
+                isTigerFed = false;
+            } else {
+                clickHint.style.display = 'none';
+            }
+        }
+
+        // --- 儀式由來彈出窗 ---
+        function openHistoryScroll() {
+            document.getElementById('historyScroll').style.display = 'flex';
+            closeAllDrawers();
+        }
+        function closeHistoryScroll() {
+            document.getElementById('historyScroll').style.display = 'none';
+        }
+
+        // --- 初始化音訊 ---
+        function initAudio() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+                document.getElementById('audioOverlay').style.display = 'none';
+                activeSound = true;
+                activeAmbient = true;
+                startAmbient();
+                playSlapSound(true); 
+                speakText("踏入結界！");
+            } catch(e) {
+                console.error(e);
+                document.getElementById('audioOverlay').style.display = 'none';
+            }
+        }
+
+        function initAudioMuted() {
+            document.getElementById('audioOverlay').style.display = 'none';
+            activeSound = false;
+            activeAmbient = false;
+            document.getElementById('soundSwitch').checked = false;
+            document.getElementById('ambientSwitch').checked = false;
+        }
+
+        function selectInitialMode(mode) {
+            const hasSound = document.getElementById('initSoundCheck').checked;
+            const welcomeName = document.getElementById('welcomeTargetName').value || "無良上司";
+            
+            if (hasSound) {
+                activeSound = true;
+                activeAmbient = true;
+                try {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContextClass();
+                    startAmbient();
+                    playSlapSound(true);
+                } catch(e) {}
+            } else {
+                activeSound = false;
+                activeAmbient = false;
+                document.getElementById('soundSwitch').checked = false;
+                document.getElementById('ambientSwitch').checked = false;
+            }
+
+            if (mode === 'ritual') {
+                // 將一開始輸入的名字自動帶入步驟一立契大書
+                document.getElementById('initTargetName').value = welcomeName;
+                
+                // 隱藏第一階段 welcome，顯示立契大書
+                document.getElementById('audioOverlay').style.display = 'none';
+                document.getElementById('ritualStartOverlay').style.display = 'flex';
+                currentMode = 'ritual';
+                ritualStep = 1;
+                updateRitualStepUI();
+            } else {
+                // 純發洩模式：直接將名字寫入紙人
+                document.getElementById('targetName').value = welcomeName;
+                
+                // 關閉遮罩並進入打擊
+                document.getElementById('audioOverlay').style.display = 'none';
+                changeGameMode('stress');
+                speakText("爽快發洩！");
+            }
+        }
+
+        function confirmInitialContract() {
+            const initName = document.getElementById('initTargetName').value || "無良上司";
+            const initEight = document.getElementById('initTargetEight').value || "生辰不詳 怨念自找";
+            
+            document.getElementById('targetName').value = initName;
+            document.getElementById('targetEight').value = initEight;
+
+            // 隱藏立契大書，解除遮蔽
+            document.getElementById('ritualStartOverlay').style.display = 'none';
+
+            // 直接進入步驟二打擊畫面
+            changeGameMode('ritual');
+            ritualStep = 2;
+            updateRitualStepUI();
+            closeAllDrawers(); // 收起側欄，展現中間主打擊畫面
+
+            speakText("契成！打你個小人頭，等你好人變豬頭！");
+        }
+
+        function handleInitPhotoUpload(input) {
+            handlePhotoUpload(input);
+        }
+
+        // --- 音效與環境音 ---
+        function startAmbient() {
+            if (!audioCtx || !activeAmbient) return;
+            const bufferSize = audioCtx.sampleRate * 2;
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            let lastOut = 0.0;
+            for (let i = 0; i < bufferSize; i++) {
+                const white = Math.random() * 2 - 1;
+                output[i] = (lastOut + (0.02 * white)) / 1.02;
+                lastOut = output[i];
+                output[i] *= 3.5; 
+            }
+
+            const noiseSource = audioCtx.createBufferSource();
+            noiseSource.buffer = noiseBuffer;
+            noiseSource.loop = true;
+
+            const lpFilter = audioCtx.createBiquadFilter();
+            lpFilter.type = 'lowpass';
+            lpFilter.frequency.setValueAtTime(100, audioCtx.currentTime); 
+
+            const ambientGain = audioCtx.createGain();
+            ambientGain.gain.setValueAtTime(0.08, audioCtx.currentTime); 
+
+            noiseSource.connect(lpFilter);
+            lpFilter.connect(ambientGain);
+            ambientGain.connect(audioCtx.destination);
+            noiseSource.start();
+
+            ambientDroneNode = {
+                source: noiseSource,
+                gain: ambientGain
+            };
+
+            scheduleDrip();
+        }
+
+        function stopAmbient() {
+            if (ambientDroneNode) {
+                try { ambientDroneNode.source.stop(); } catch(e) {}
+                ambientDroneNode = null;
+            }
+            if (ambientDripTimer) {
+                clearTimeout(ambientDripTimer);
+                ambientDripTimer = null;
+            }
+        }
+
+        function scheduleDrip() {
+            if (!activeAmbient) return;
+            const delay = 2000 + Math.random() * 4000;
+            ambientDripTimer = setTimeout(() => {
+                playDripSound();
+                scheduleDrip();
+            }, delay);
+        }
+
+        function playDripSound() {
+            if (!audioCtx || !activeAmbient) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.15);
+            gain.gain.setValueAtTime(0.005, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.16);
+
+            const dripPipe = document.getElementById('drippingPipe');
+            if (dripPipe) {
+                dripPipe.style.background = '#2c3540';
+                setTimeout(() => dripPipe.style.background = '#090d12', 150);
+            }
+        }
+
+        function playSlapSound(isWarmup = false) {
+            if (!audioCtx || !activeSound) return;
+            const now = audioCtx.currentTime;
+
+            const noiseBufferSize = audioCtx.sampleRate * 0.05; 
+            const noiseBuffer = audioCtx.createBuffer(1, noiseBufferSize, audioCtx.sampleRate);
+            const noiseData = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < noiseBufferSize; i++) {
+                noiseData[i] = Math.random() * 2 - 1;
+            }
+
+            const noiseSource = audioCtx.createBufferSource();
+            noiseSource.buffer = noiseBuffer;
+
+            const noiseFilter = audioCtx.createBiquadFilter();
+            noiseFilter.type = 'bandpass';
+            noiseFilter.frequency.setValueAtTime(800 + Math.random()*200, now);
+            noiseFilter.Q.setValueAtTime(3, now);
+
+            const noiseGain = audioCtx.createGain();
+            noiseGain.gain.setValueAtTime(isWarmup ? 0.001 : 0.25, now);
+            noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+
+            noiseSource.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(audioCtx.destination);
+
+            const osc = audioCtx.createOscillator();
+            const oscGain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(180 + Math.random()*30, now);
+            osc.frequency.exponentialRampToValueAtTime(45, now + 0.08);
+            oscGain.gain.setValueAtTime(isWarmup ? 0.001 : 0.45, now);
+            oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+            osc.connect(oscGain);
+            oscGain.connect(audioCtx.destination);
+
+            noiseSource.start(now);
+            osc.start(now);
+            noiseSource.stop(now + 0.09);
+            osc.stop(now + 0.09);
+        }
+
+        function playCreepyGiggle() {
+            if (!audioCtx || !activeSound) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const modulator = audioCtx.createOscillator();
+            const modGain = audioCtx.createGain();
+            const mainGain = audioCtx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(300, now);
+            osc.frequency.linearRampToValueAtTime(700, now + 0.25);
+            osc.frequency.linearRampToValueAtTime(200, now + 0.4);
+
+            modulator.type = 'sine';
+            modulator.frequency.setValueAtTime(25, now); 
+            modGain.gain.setValueAtTime(150, now);
+            mainGain.gain.setValueAtTime(0.04, now);
+            mainGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+
+            modulator.connect(modGain);
+            modGain.connect(osc.frequency);
+            osc.connect(mainGain);
+            mainGain.connect(audioCtx.destination);
+
+            modulator.start(now);
+            osc.start(now);
+            modulator.stop(now + 0.45);
+            osc.stop(now + 0.45);
+        }
+
+        function toggleSound(el) { activeSound = el.checked; }
+        function toggleAmbient(el) {
+            activeAmbient = el.checked;
+            if (activeAmbient) {
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+                startAmbient();
+            } else {
+                stopAmbient();
+            }
+        }
+
+        function flickerCandle(index) {
+            const flame = document.getElementById(`flame${index}`);
+            if (flame && !flame.classList.contains('extinguished')) {
+                flame.style.transform = 'scale(1.4)';
+                playDripSound();
+                setTimeout(() => { flame.style.transform = 'none'; }, 200);
+            }
+        }
+
+        // --- 長明燈熄滅與重燃 ---
+        function extinguishCandles() {
+            candlesLit = [false, false];
+            document.getElementById('flame0').classList.add('extinguished');
+            document.getElementById('flame1').classList.add('extinguished');
+            document.getElementById('blackoutOverlay').classList.add('active');
+            
+            // 理智暴跌
+            adjustSanity(-15);
+            speakText("喂！唔好亂打神位啊！會折壽架！");
+        }
+
+        function relightCandle(index, force = false) {
+            if (!force && candlesLit[index]) {
+                flickerCandle(index);
+                return;
+            }
+            candlesLit[index] = true;
+            document.getElementById(`flame${index}`).classList.remove('extinguished');
+            
+            if (candlesLit[0] && candlesLit[1]) {
+                document.getElementById('blackoutOverlay').classList.remove('active');
+            }
+            playDripSound();
+        }
+
+        // --- 理智值運算 ---
+        function adjustSanity(amount) {
+            if (currentMode !== 'ritual') return;
+            sanity = Math.max(0, Math.min(100, sanity + amount));
+            
+            const bar = document.getElementById('sanityBar');
+            const valText = document.getElementById('sanityValue');
+            bar.style.width = `${sanity}%`;
+            valText.textContent = `${sanity}%`;
+
+            bar.classList.toggle('warning', sanity <= 40);
+
+            // 當理智值歸零，觸發幻覺反轉
+            if (sanity === 0) {
+                triggerSanityBreak();
+            }
+        }
+
+        function triggerSanityBreak() {
+            // 姓名反轉為自己
+            const oldName = document.getElementById('targetName').value;
+            document.getElementById('targetName').value = "執念成魔";
+            speakText("恨人終恨己，業障上身啦！");
+            
+            // 全螢幕閃紅光黑屏
+            hitVibration = 40;
+            setTimeout(() => {
+                document.getElementById('targetName').value = oldName;
+                adjustSanity(30); // 回復 30% 勉強度過
+            }, 2500);
+        }
+
+        // --- 照片上傳與剪影濾鏡 ---
+        function handlePhotoUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() { processImageToSilhouette(img); };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function processImageToSilhouette(img) {
+            const pCanvas = document.getElementById('previewCanvas');
+            const pCtx = pCanvas.getContext('2d');
+            pCanvas.style.display = 'block';
+            pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+            
+            const offCanvas = document.createElement('canvas');
+            offCanvas.width = 120;
+            offCanvas.height = 120;
+            const offCtx = offCanvas.getContext('2d');
+            offCtx.drawImage(img, 0, 0, 120, 120);
+            const imgData = offCtx.getImageData(0, 0, 120, 120);
+            const data = imgData.data;
+
+            const threshold = 110;
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i];
+                const g = data[i+1];
+                const b = data[i+2];
+                const v = (0.2126 * r + 0.7152 * g + 0.0722 * b);
+                const finalVal = v > threshold ? 200 : 20;
+                const noise = (Math.random() - 0.5) * 30;
+                data[i] = Math.max(0, Math.min(255, finalVal + noise + 10)); 
+                data[i+1] = Math.max(0, Math.min(255, finalVal * 1.1 + noise + 15));
+                data[i+2] = Math.max(0, Math.min(255, finalVal * 0.9 + noise + 10));
+            }
+            offCtx.putImageData(imgData, 0, 0);
+
+            pCtx.save();
+            pCtx.beginPath();
+            pCtx.arc(60, 60, 58, 0, Math.PI * 2);
+            pCtx.closePath();
+            pCtx.clip();
+            pCtx.drawImage(offCanvas, 0, 0);
+            pCtx.restore();
+
+            customImage = new Image();
+            customImage.src = pCanvas.toDataURL();
+        }
+
+        // --- 手機板抽屜/側欄控制 ---
+        function toggleDrawer(side) {
+            const leftDrawer = document.getElementById('sidebarLeft');
+            const rightDrawer = document.getElementById('sidebarRight');
+            const backdrop = document.getElementById('drawerBackdrop');
+            const leftBtn = document.getElementById('toggleLeftBtn');
+            const rightBtn = document.getElementById('toggleRightBtn');
+
+            if (side === 'left') {
+                leftDrawer.classList.toggle('open');
+                rightDrawer.classList.remove('open');
+            } else if (side === 'right') {
+                rightDrawer.classList.toggle('open');
+                leftDrawer.classList.remove('open');
+            }
+
+            if (leftDrawer.classList.contains('open')) {
+                leftBtn.style.setProperty('display', 'none', 'important');
+                rightBtn.style.setProperty('display', 'none', 'important'); 
+            } else if (rightDrawer.classList.contains('open')) {
+                leftBtn.style.setProperty('display', 'none', 'important');
+                rightBtn.style.setProperty('display', 'none', 'important');
+            } else {
+                if (window.innerWidth <= 900) {
+                    leftBtn.style.display = 'block';
+                    rightBtn.style.display = 'block';
+                }
+            }
+
+            if (leftDrawer.classList.contains('open') || rightDrawer.classList.contains('open')) {
+                backdrop.classList.add('active');
+            } else {
+                backdrop.classList.remove('active');
+            }
+        }
+
+        function closeAllDrawers() {
+            document.getElementById('sidebarLeft').classList.remove('open');
+            document.getElementById('sidebarRight').classList.remove('open');
+            document.getElementById('drawerBackdrop').classList.remove('active');
+            if (window.innerWidth <= 900) {
+                document.getElementById('toggleLeftBtn').style.display = 'block';
+                document.getElementById('toggleRightBtn').style.display = 'block';
+            }
+        }
+
+        // --- 核心邏輯與打擊判定 ---
+        function selectCharacter(type) {
+            currentCharacter = type;
+            document.querySelectorAll('.char-card').forEach(c => c.classList.remove('active'));
+            document.getElementById(`card-${type}`).classList.add('active');
+            
+            if (type === 'wraith') {
+                redThreads.forEach(t => t.broken = false);
+            } else if (type === 'mud') {
+                mudPins.forEach(p => p.depth = 0);
+            } else if (type === 'infant') {
+                babyPrints = [];
+            }
+            hitProgress = 0;
+            updateStatsUI();
+        }
+
+        function updateStatsUI() {
+            document.getElementById('totalHits').textContent = totalHits;
+            let score = 0;
+            if (currentCharacter === 'wraith') {
+                const brokenCount = redThreads.filter(t => t.broken).length;
+                score = Math.floor((brokenCount / redThreads.length) * 100);
+            } else if (currentCharacter === 'mud') {
+                const totalDepth = mudPins.reduce((sum, p) => sum + p.depth, 0);
+                const maxTotal = mudPins.reduce((sum, p) => sum + p.maxDepth, 0);
+                score = Math.floor((totalDepth / maxTotal) * 100);
+            } else if (currentCharacter === 'infant') {
+                score = Math.min(100, Math.floor((babyPrints.length / 8) * 100));
+            }
+            hitProgress = score;
+            document.getElementById('spiritLevel').textContent = `${score}%`;
+
+            // 當儀式模式消解率達 100%，觸發小人告解 (Step 4)
+            if (currentMode === 'ritual' && ritualStep === 2 && score >= 100) {
+                triggerConfession();
+            }
+        }
+
+        function triggerConfession() {
+            ritualStep = 4;
+            updateRitualStepUI();
+            
+            const tName = document.getElementById('targetName').value || "無良小人";
+            document.getElementById('confessText').textContent = `「對不起...我不該在背後說你壞話...請 ${tName} 原諒我...我再也不敢了...」`;
+            document.getElementById('confessModal').style.display = 'flex';
+        }
+
+        // 選擇因果和解
+        function chooseKarma(choice) {
+            document.getElementById('confessModal').style.display = 'none';
+            ritualStep = 5;
+            updateRitualStepUI();
+
+            // 觸發大火燃燒粒子
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2 + 10;
+            for (let i = 0; i < 40; i++) {
+                particles.push({
+                    x: cx + (Math.random() - 0.5) * 100,
+                    y: cy + (Math.random() - 0.5) * 150,
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: -4 - Math.random() * 4,
+                    size: 8 + Math.random() * 12,
+                    color: choice === 'forgive' ? '#ffb300' : '#111111', // 金色粒子或黑色業障粒子
+                    alpha: 1.0,
+                    decay: 0.015,
+                    rotation: Math.random() * Math.PI,
+                    rotSpeed: (Math.random() - 0.5) * 0.1
+                });
+            }
+
+            // 播放燒化音效 ( Web Audio 隨機白噪音爆裂)
+            playSlapSound();
+            playCreepyGiggle();
+
+            // 生成心理診斷
+            setTimeout(() => {
+                const diag = diagnoses[Math.floor(Math.random() * diagnoses.length)];
+                alert(`🔮 神婆靈應診斷 🔮\n\n【診斷結果】：${diag.title}\n\n${diag.text}\n\n口小人散，貴人引路，恭喜儀式圓滿！`);
+                // 重置回步驟一
+                changeGameMode('ritual');
+            }, 1000);
+        }
+
+        function resetSave() {
+            if (confirm("確定要洗滌所有因果怨氣嗎？這將會重置痛擊次數。")) {
+                totalHits = 0;
+                localStorage.setItem('beat_villain_hits', 0);
+                selectCharacter(currentCharacter);
+            }
+        }
+
+        function getCanvasMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let clientX, clientY;
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        // --- 點擊與拖曳互動判定 ---
+        function handleStart(e) {
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const pos = getCanvasMousePos(e);
+
+            // 0. 步驟一：民俗儀式尚未立契稟告，不可點擊打擊
+            if (currentMode === 'ritual' && ritualStep === 1) {
+                document.getElementById('sidebarLeft').classList.add('open');
+                document.getElementById('drawerBackdrop').classList.add('active');
+                if (window.innerWidth <= 900) {
+                    document.getElementById('toggleLeftBtn').style.setProperty('display', 'none', 'important');
+                    document.getElementById('toggleRightBtn').style.setProperty('display', 'none', 'important');
+                }
+                curseTexts.push({
+                    text: "請先在左側完成步驟一立契！",
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vy: -1,
+                    alpha: 1.0,
+                    size: 16
+                });
+                return;
+            }
+
+            // 1. 如果長明燈熄滅，點擊畫面無效，必須先點亮蠟燭 (蠟燭點亮已在 DOM 中處理)
+            if (currentMode === 'ritual' && (!candlesLit[0] || !candlesLit[1])) {
+                return;
+            }
+
+            // 2. 步驟三：拖曳生豬肉祭白虎
+            if (currentMode === 'ritual' && ritualStep === 3) {
+                const dist = Math.hypot(pos.x - porkIcon.x, pos.y - porkIcon.y);
+                if (dist < porkIcon.r) {
+                    porkIcon.isDragging = true;
+                }
+                return;
+            }
+
+            // 3. 步驟二或純發洩模式：打小人判定
+            if (currentMode === 'stress' || (currentMode === 'ritual' && ritualStep === 2)) {
+                // 檢查是否打錯地方：如果打中蠟燭神案或 ceiling-ceiling 區
+                // 燭台高 80px，位於底部 Altar 區域，如果 y 座標過低（接近底部），且在左右兩側
+                if (currentMode === 'ritual') {
+                    // 檢查是否太靠近蠟燭（打錯）
+                    const cLeftX = canvas.width * 0.15;
+                    const cRightX = canvas.width * 0.85;
+                    const cY = canvas.height - 40;
+                    if (pos.y > canvas.height * 0.8) {
+                        extinguishCandles();
+                        return;
+                    }
+                    // 或者是打擊太靠近橫樑符咒
+                    if (pos.y < 70) {
+                        extinguishCandles();
+                        return;
+                    }
+                }
+
+                // 正常痛擊紙紮人
+                totalHits++;
+                localStorage.setItem('beat_villain_hits', totalHits);
+                hitVibration = 12;
+
+                shoeAnim.active = true;
+                shoeAnim.x = pos.x;
+                shoeAnim.y = pos.y;
+                shoeAnim.angle = -35; 
+                shoeAnim.timer = 6;  
+
+                playSlapSound();
+
+                // 語音配音邏輯
+                if (currentMode === 'stress') {
+                    // 純發洩唉唉叫：音調高，呼喊求饒
+                    const scream = screams[Math.floor(Math.random() * screams.length)];
+                    speakText(scream, true);
+                } else {
+                    // 儀式模式：根據打擊高度判斷部位唸咒
+                    const rx = pos.x - canvas.width / 2;
+                    const ry = pos.y - (canvas.height / 2 + 10);
+                    
+                    if (ry < -50) { // 打頭
+                        speakText("打你個小人頭，等你好人變豬頭！");
+                    } else if (ry > 50) { // 打腳
+                        speakText("打你個小人腳，等你有路無得走！");
+                    } else if (Math.abs(rx) > 40) { // 打手
+                        speakText("打你個小人手，等你有手無定抖！");
+                    } else { // 打胸
+                        speakText("打你個小人胸，等你好人變狗熊！");
+                    }
+
+                    // 扣減理智
+                    if (Math.random() < 0.1) {
+                        adjustSanity(-1);
+                    }
+                }
+
+                // 更新部位特徵進度
+                if (currentCharacter === 'wraith') {
+                    let unbroken = redThreads.filter(t => !t.broken);
+                    if (unbroken.length > 0) {
+                        const randIndex = Math.floor(Math.random() * unbroken.length);
+                        unbroken[randIndex].broken = true;
+                    }
+                } else if (currentCharacter === 'mud') {
+                    const rx = pos.x - canvas.width / 2;
+                    const ry = pos.y - (canvas.height / 2 + 10);
+                    let closestPin = null;
+                    let minDist = 60;
+                    mudPins.forEach(p => {
+                        const dist = Math.hypot(p.x - rx, p.y - ry);
+                        if (dist < minDist && p.depth < p.maxDepth) {
+                            minDist = dist;
+                            closestPin = p;
+                        }
+                    });
+
+                    if (closestPin) {
+                        closestPin.depth = Math.min(closestPin.maxDepth, closestPin.depth + 4);
+                    } else {
+                        let undone = mudPins.filter(p => p.depth < p.maxDepth);
+                        if (undone.length > 0) {
+                            const rPin = undone[Math.floor(Math.random() * undone.length)];
+                            rPin.depth = Math.min(rPin.maxDepth, rPin.depth + 4);
+                        }
+                    }
+                } else if (currentCharacter === 'infant') {
+                    const rx = pos.x - canvas.width / 2;
+                    const ry = pos.y - (canvas.height / 2 + 10);
+                    if (babyPrints.length >= 8) babyPrints.shift();
+                    babyPrints.push({
+                        x: rx + (Math.random() - 0.5) * 15,
+                        y: ry + (Math.random() - 0.5) * 15,
+                        scale: 0.8 + Math.random() * 0.4,
+                        alpha: 1.0
+                    });
+
+                    if (Math.random() < 0.4) playCreepyGiggle();
+                }
+
+                // 噴散碎紙片粒子
+                const color = currentCharacter === 'mud' ? '#795548' : '#e0e6ed';
+                for (let i = 0; i < 8; i++) {
+                    particles.push({
+                        x: pos.x,
+                        y: pos.y,
+                        vx: (Math.random() - 0.5) * 6,
+                        vy: (Math.random() - 0.7) * 8 - 2, 
+                        size: 3 + Math.random() * 5,
+                        color: Math.random() < 0.3 ? '#e53935' : color, 
+                        alpha: 1.0,
+                        decay: 0.02 + Math.random() * 0.02,
+                        rotation: Math.random() * Math.PI,
+                        rotSpeed: (Math.random() - 0.5) * 0.2
+                    });
+                }
+
+                // 口訣浮動文字
+                if (Math.random() < 0.6) {
+                    const curseText = curses[Math.floor(Math.random() * curses.length)];
+                    curseTexts.push({
+                        text: curseText,
+                        x: pos.x,
+                        y: pos.y - 20,
+                        vy: -1.5 - Math.random() * 1.5,
+                        alpha: 1.0,
+                        size: 14 + Math.random() * 6
+                    });
+                }
+
+                document.getElementById('clickHint').style.display = 'none';
+                updateStatsUI();
+            }
+        }
+
+        function handleMove(e) {
+            if (currentMode === 'ritual' && ritualStep === 3 && porkIcon.isDragging) {
+                const pos = getCanvasMousePos(e);
+                porkIcon.x = pos.x;
+                porkIcon.y = pos.y;
+
+                // 檢查是否碰到白虎嘴巴（白虎中心在右側，x=canvas.width-90, y=canvas.height/2+50）
+                const tigerX = canvas.width - 90;
+                const tigerY = canvas.height / 2 + 50;
+                const distToTiger = Math.hypot(porkIcon.x - tigerX, porkIcon.y - tigerY);
+                if (distToTiger < 45) {
+                    // 餵食成功
+                    porkIcon.isDragging = false;
+                    isTigerFed = true;
+                    playSlapSound(); // 用敲擊音模擬咀嚼
+                    speakText("祭完白虎，霉運消解，理智恢復！");
+                    adjustSanity(40); // 恢復理智
+
+                    setTimeout(() => {
+                        ritualStep = 2; // 重新進入打擊以達成100%
+                        updateRitualStepUI();
+                    }, 1200);
+                }
+            }
+        }
+
+        function handleEnd() {
+            porkIcon.isDragging = false;
+        }
+
+        canvas.addEventListener('mousedown', handleStart);
+        canvas.addEventListener('mousemove', handleMove);
+        canvas.addEventListener('mouseup', handleEnd);
+
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            handleStart(e);
+        }, { passive: false });
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            handleMove(e);
+        }, { passive: false });
+        canvas.addEventListener('touchend', handleEnd);
+
+
+        // --- Canvas 繪圖渲染循環 ---
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            const leftBtn = document.getElementById('toggleLeftBtn');
+            const rightBtn = document.getElementById('toggleRightBtn');
+            const leftDrawer = document.getElementById('sidebarLeft');
+            const rightDrawer = document.getElementById('sidebarRight');
+            
+            if (window.innerWidth > 900) {
+                leftBtn.style.display = 'none';
+                rightBtn.style.display = 'none';
+                leftDrawer.classList.remove('open');
+                rightDrawer.classList.remove('open');
+                document.getElementById('drawerBackdrop').classList.remove('active');
+            } else {
+                if (!leftDrawer.classList.contains('open') && !rightDrawer.classList.contains('open')) {
+                    leftBtn.style.display = 'block';
+                    rightBtn.style.display = 'block';
+                }
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            resizeCanvas();
+            updateStatsUI();
+            requestAnimationFrame(renderLoop);
+        });
+
+        // 畫紙扎白虎
+        function drawPaperTiger(cx, cy, r) {
+            ctx.save();
+            ctx.translate(cx, cy);
+
+            // 白虎身體 (黃黑斑紋紙質)
+            ctx.fillStyle = '#fffdf0'; // 灰白色紙質
+            ctx.strokeStyle = '#222';
+            ctx.lineWidth = 3;
+
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 耳朵
+            ctx.fillStyle = '#cfd8dc';
+            ctx.beginPath();
+            ctx.moveTo(-r*0.8, -r*0.6);
+            ctx.lineTo(-r*0.4, -r*1.1);
+            ctx.lineTo(-r*0.2, -r*0.8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(r*0.8, -r*0.6);
+            ctx.lineTo(r*0.4, -r*1.1);
+            ctx.lineTo(r*0.2, -r*0.8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 王字斑紋與眼睛
+            ctx.fillStyle = '#111';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText("王", 0, -r*0.4);
+
+            // 眼睛
+            ctx.beginPath();
+            ctx.arc(-r*0.3, -r*0.1, 4, 0, Math.PI*2);
+            ctx.arc(r*0.3, -r*0.1, 4, 0, Math.PI*2);
+            ctx.fill();
+
+            // 恐怖白虎張嘴
+            ctx.fillStyle = '#ff8a80';
+            ctx.beginPath();
+            ctx.ellipse(0, r*0.3, r*0.3, r*0.18, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 牙齒
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.moveTo(-10, r*0.15);
+            ctx.lineTo(-6, r*0.25);
+            ctx.lineTo(-2, r*0.15);
+            ctx.moveTo(2, r*0.15);
+            ctx.lineTo(6, r*0.25);
+            ctx.lineTo(10, r*0.15);
+            ctx.fill();
+            ctx.stroke();
+
+            // 虎鬚
+            ctx.strokeStyle = '#222';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-r*0.4, r*0.1); ctx.lineTo(-r*0.8, r*0.05);
+            ctx.moveTo(-r*0.4, r*0.2); ctx.lineTo(-r*0.9, r*0.2);
+            ctx.moveTo(r*0.4, r*0.1); ctx.lineTo(r*0.8, r*0.05);
+            ctx.moveTo(r*0.4, r*0.2); ctx.lineTo(r*0.9, r*0.2);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // 畫紙人
+        function drawPaperDoll(cx, cy, w, h) {
+            ctx.save();
+            ctx.translate(cx, cy);
+
+            if (hitVibration > 0) {
+                const dx = (Math.random() - 0.5) * hitVibration;
+                const dy = (Math.random() - 0.5) * hitVibration;
+                ctx.translate(dx, dy);
+                hitVibration *= 0.8;
+                if (hitVibration < 0.2) hitVibration = 0;
+            }
+
+            ctx.fillStyle = '#f5f2eb'; 
+            if (currentCharacter === 'mud') {
+                ctx.fillStyle = '#8d6e63'; 
+            } else if (currentCharacter === 'infant') {
+                ctx.fillStyle = '#ffcdd2'; 
+            }
+
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+
+            // 1. 頭部
+            ctx.beginPath();
+            ctx.arc(0, -h * 0.3, w * 0.25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 2. 身體
+            ctx.beginPath();
+            ctx.moveTo(-w * 0.2, -h * 0.15);
+            ctx.lineTo(w * 0.2, -h * 0.15);
+            ctx.lineTo(w * 0.35, h * 0.25);
+            ctx.lineTo(-w * 0.35, h * 0.25);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 3. 四肢
+            ctx.beginPath();
+            ctx.moveTo(-w * 0.2, -h * 0.1);
+            ctx.lineTo(-w * 0.45, -h * 0.02);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(w * 0.2, -h * 0.1);
+            ctx.lineTo(w * 0.45, -h * 0.02);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(-w * 0.2, h * 0.25);
+            ctx.lineTo(-w * 0.25, h * 0.45);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(w * 0.2, h * 0.25);
+            ctx.lineTo(w * 0.25, h * 0.45);
+            ctx.stroke();
+
+            // 面容
+            if (customImage) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(0, -h * 0.3, w * 0.2, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.drawImage(customImage, -w * 0.2, -h * 0.3 - w * 0.2, w * 0.4, w * 0.4);
+                ctx.restore();
+            } else {
+                ctx.fillStyle = '#111';
+                ctx.beginPath();
+                ctx.arc(-w * 0.08, -h * 0.32, 5, 0, Math.PI * 2);
+                ctx.arc(w * 0.08, -h * 0.32, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ff3d3d';
+                ctx.beginPath();
+                ctx.arc(-w * 0.08, -h * 0.28, 3, 0, Math.PI * 2);
+                ctx.arc(w * 0.08, -h * 0.28, 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#111';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, -h * 0.25, 8, 0, Math.PI, true);
+                ctx.stroke();
+            }
+
+            // 寫名字
+            const tName = document.getElementById('targetName').value || "無良小人";
+            ctx.fillStyle = '#111';
+            ctx.font = "900 13px 'Noto Serif TC', serif";
+            ctx.textAlign = 'center';
+            for (let i = 0; i < tName.length; i++) {
+                ctx.fillText(tName[i], 0, -h * 0.05 + (i * 15));
+            }
+
+            if (currentCharacter === 'wraith') {
+                redThreads.forEach(t => {
+                    if (!t.broken) {
+                        ctx.strokeStyle = '#d32f2f';
+                        ctx.lineWidth = 3.5;
+                        ctx.beginPath();
+                        ctx.moveTo(t.p1.x, t.p1.y);
+                        ctx.lineTo(t.p2.x, t.p2.y);
+                        ctx.stroke();
+                        
+                        ctx.fillStyle = '#d32f2f';
+                        ctx.beginPath();
+                        ctx.arc(t.p1.x, t.p1.y, 4, 0, Math.PI*2);
+                        ctx.arc(t.p2.x, t.p2.y, 4, 0, Math.PI*2);
+                        ctx.fill();
+                    } else {
+                        ctx.strokeStyle = 'rgba(211, 47, 47, 0.35)';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(t.p1.x, t.p1.y);
+                        ctx.lineTo(t.p1.x + (t.p2.x - t.p1.x)*0.3, t.p1.y + (t.p2.y - t.p1.y)*0.3);
+                        ctx.moveTo(t.p2.x, t.p2.y);
+                        ctx.lineTo(t.p2.x - (t.p2.x - t.p1.x)*0.3, t.p2.y - (t.p2.y - t.p1.y)*0.3);
+                        ctx.stroke();
+                    }
+                });
+            } else if (currentCharacter === 'mud') {
+                mudPins.forEach(p => {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    const progress = p.depth / p.maxDepth;
+                    ctx.fillStyle = '#1e88e5'; 
+                    ctx.strokeStyle = '#0d47a1';
+                    ctx.lineWidth = 1;
+                    
+                    ctx.beginPath();
+                    ctx.arc(0, -10 * (1 - progress), 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#cfd8dc';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -10 * (1 - progress));
+                    ctx.lineTo(0, 0);
+                    ctx.stroke();
+
+                    if (p.depth > 0) {
+                        ctx.fillStyle = '#7f0000';
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 3 + progress*3, 0, Math.PI*2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                });
+            } else if (currentCharacter === 'infant') {
+                babyPrints.forEach(print => {
+                    ctx.save();
+                    ctx.translate(print.x, print.y);
+                    ctx.scale(print.scale, print.scale);
+                    ctx.fillStyle = `rgba(183, 28, 28, ${print.alpha})`;
+                    
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    for (let i = 0; i < 5; i++) {
+                        const angle = -Math.PI/2 + (i - 2) * 0.3;
+                        ctx.beginPath();
+                        ctx.arc(Math.cos(angle)*12, Math.sin(angle)*12, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                });
+            }
+
+            ctx.restore();
+        }
+
+        function renderLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2 + 10;
+            const w = 180;
+            const h = 280;
+
+            // 1. 畫紙人 (若在步驟4化寶燃燒中，可逐步淡出)
+            if (ritualStep !== 5) {
+                drawPaperDoll(cx, cy, w, h);
+            }
+
+            // 2. 畫白虎 (僅在儀式模式步驟三顯示)
+            if (currentMode === 'ritual' && ritualStep === 3) {
+                drawPaperTiger(canvas.width - 90, canvas.height / 2 + 50, 45);
+
+                // 畫肥肉拖曳區
+                ctx.save();
+                ctx.fillStyle = '#ffe0b2'; // 肥肉
+                ctx.strokeStyle = '#d32f2f';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(porkIcon.x, porkIcon.y, porkIcon.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // 肥肉瘦肉相間紋路
+                ctx.fillStyle = '#d32f2f';
+                ctx.fillRect(porkIcon.x - 15, porkIcon.y - 6, 30, 12);
+
+                ctx.fillStyle = '#2c1d11';
+                ctx.font = '900 11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText("肥豬肉", porkIcon.x, porkIcon.y + 25);
+                ctx.restore();
+            }
+
+            // 3. 處理粒子系統
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.25; 
+                p.alpha -= p.decay;
+                p.rotation += p.rotSpeed;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.6);
+                ctx.restore();
+            }
+
+            // 4. 處理口訣字幕
+            for (let i = curseTexts.length - 1; i >= 0; i--) {
+                const t = curseTexts[i];
+                t.y += t.vy;
+                t.alpha -= 0.015;
+
+                if (t.alpha <= 0) {
+                    curseTexts.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = t.alpha;
+                ctx.fillStyle = '#ff5252';
+                ctx.shadowColor = '#000';
+                ctx.shadowBlur = 4;
+                ctx.font = `900 ${t.size}px 'Noto Serif TC', serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText(t.text, t.x, t.y);
+                ctx.restore();
+            }
+
+            // 5. 畫木板拖鞋
+            if (shoeAnim.active) {
+                ctx.save();
+                ctx.translate(shoeAnim.x, shoeAnim.y);
+                const rotation = (shoeAnim.angle * Math.PI) / 180;
+                ctx.rotate(rotation);
+
+                ctx.fillStyle = '#2e7d32'; 
+                ctx.strokeStyle = '#1b5e20';
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 15, 35, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = '#ffb300';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(0, -10, 14, Math.PI, 0);
+                ctx.stroke();
+
+                ctx.restore();
+
+                shoeAnim.timer--;
+                shoeAnim.angle += 8;
+                if (shoeAnim.timer <= 0) {
+                    shoeAnim.active = false;
+                }
+            }
+
+            // 6. 步驟五：祈福貴人降臨綠色落葉特效
+            if (currentMode === 'ritual' && ritualStep === 5 && Math.random() < 0.05) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: -10,
+                    vx: (Math.random() - 0.5) * 2,
+                    vy: 2 + Math.random() * 2,
+                    size: 15 + Math.random() * 15,
+                    color: '#81c784', // 貴人綠紙屑
+                    alpha: 1.0,
+                    decay: 0.008,
+                    rotation: Math.random() * Math.PI,
+                    rotSpeed: (Math.random() - 0.5) * 0.05
+                });
+            }
+
+            requestAnimationFrame(renderLoop);
+        }
+    </script>
+</body>
+</html>

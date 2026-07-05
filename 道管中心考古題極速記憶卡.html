@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>道管中心駐點考古題極速記憶卡</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+TC:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(22, 29, 49, 0.7);
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.35);
+            --accent: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.35);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --danger: #ef4444;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* 模式切換 */
+        .controls {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            padding: 0.3rem;
+            border-radius: 30px;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        /* 卡片區域 */
+        .card-container {
+            width: 100%;
+            max-width: 600px;
+            perspective: 1000px;
+            min-height: 380px;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            min-height: 380px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 24px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            justify-content: space-between;
+        }
+
+        .card-front {
+            background: var(--card-bg);
+            background-image: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 100%);
+        }
+
+        .card-back {
+            background: rgba(17, 24, 39, 0.95);
+            border-color: rgba(59, 130, 246, 0.3);
+            transform: rotateY(180deg);
+        }
+
+        .card-tag {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--primary);
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            line-height: 1.5;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            color: #ffffff;
+        }
+
+        .answer-text {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 5px;
+        }
+
+        .hint {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 1rem;
+            letter-spacing: 1px;
+        }
+
+        /* 答案模式下的特殊高亮 */
+        .highlight-num {
+            color: #f59e0b;
+            font-weight: 900;
+            background: rgba(245, 158, 11, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            font-size: 1.25rem;
+        }
+
+        .highlight-action {
+            color: #60a5fa;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        /* 控制面板 */
+        .navigation {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 600px;
+            justify-content: space-between;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+            border-color: transparent;
+        }
+
+        .counter {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* 挖空填空模式樣式 */
+        .cloze-blank {
+            border-bottom: 2px dashed #f59e0b;
+            color: transparent;
+            padding: 0 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .cloze-blank.revealed {
+            color: #f59e0b;
+            border-bottom-color: transparent;
+            background: rgba(245, 158, 11, 0.15);
+            border-radius: 4px;
+            font-weight: 900;
+        }
+
+        /* 進度條 */
+        .progress-bar-container {
+            width: 100%;
+            max-width: 600px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.3s ease;
+        }
+
+        /* 響應式優化 */
+        @media (max-width: 480px) {
+            h1 { font-size: 1.4rem; }
+            .card-face { padding: 1.5rem; }
+            .question-text { font-size: 1.1rem; }
+            .answer-text { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>道管駐點考古題 · 極速記憶卡</h1>
+        <div class="subtitle">專為星期五簡答題考試設計的抗遺忘輔助工具</div>
+    </header>
+
+    <!-- 模式切換 -->
+    <div class="controls">
+        <button class="btn active" onclick="setMode('keyword')">關鍵字減載模式</button>
+        <button class="btn" onclick="setMode('cloze')">關鍵數字填空模式</button>
+    </div>
+
+    <!-- 進度條 -->
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- 卡片 -->
+    <div class="card-container">
+        <div class="card" id="mainCard" onclick="flipCard()">
+            <!-- 正面 (問題) -->
+            <div class="card-face card-front">
+                <div>
+                    <span class="card-tag" id="cardTag">問題</span>
+                </div>
+                <div class="question-text" id="questionBox">載入中...</div>
+                <div class="hint">點擊卡片翻面看答案</div>
+            </div>
+            <!-- 反面 (答案) -->
+            <div class="card-face card-back">
+                <div>
+                    <span class="card-tag">得分答案關鍵字</span>
+                </div>
+                <div class="answer-text" id="answerBox">載入中...</div>
+                <div class="hint" id="backHint">點擊卡片返回問題</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 導覽 -->
+    <div class="navigation">
+        <button class="nav-btn" onclick="prevCard(event)">←</button>
+        <span class="counter" id="counterBox">0 / 0</span>
+        <button class="nav-btn" onclick="nextCard(event)">→</button>
+    </div>
+
+    <script>
+        // 44題結構化資料
+        const originalData = [
+            {
+                q: "派駐人員須做哪些事情? (提示：5大項工作)",
+                keywordAnswer: "1. <span class='highlight-action'>GML 圖資</span>審查。<br>2. <span class='highlight-action'>人手孔普查</span>審查。<br>3. <span class='highlight-action'>管線套圖</span>作業。<br>4. <span class='highlight-action'>管障</span>處理。<br>5. <span class='highlight-action'>管線管理</span>及其他交辦事項。<br><br>💡 <b>口訣</b>：圖、孔、套、障、管",
+                clozeAnswer: "1. GML 圖資審查。<br>2. 人手孔普查審查。<br>3. 管線套圖作業。<br>4. 管障處理。<br>5. 辦理管線管理及其他交辦事項。"
+            },
+            {
+                q: "GML 圖資審查需要注意哪些事項? (提示：7項比對)",
+                keywordAnswer: "1. 現場<span class='highlight-action'>測量照片</span>。<br>2. 機關簽認或<span class='highlight-action'>技師簽證</span>。<br>3. 測量資料是否<span class='highlight-action'>齊全</span>。<br>4. <span class='highlight-action'>斷面圖</span>埋深比對。<br>5. <span class='highlight-action'>APP 照片</span>埋深比對。<br>6. 申挖與圖資<span class='highlight-action'>屬性</span>相關性。<br>7. GML 屬性資料是否<span class='highlight-action'>合理</span>。",
+                clozeAnswer: "1. 是否有現場測量照片。<br>2. 管線機關簽認或技師簽證文件。<br>3. 測量資料是否檢具齊全。<br>4. 斷面圖埋深比對。<br>5. APP 通報照片埋深比對。<br>6. 申挖資料及圖資屬性之相關性。<br>7. 比對 GML 屬性資料是否齊全且合理。"
+            },
+            {
+                q: "全案管路完竣通報程序為何?",
+                keywordAnswer: "1. 未完竣 $\\rightarrow$ <span class='highlight-action'>無法銑鋪</span>。<br>2. 銑鋪完成後 $\\rightarrow$ <span class='highlight-action'>全案復舊完竣</span> $\\rightarrow$ <span class='highlight-action'>結案</span>。<br>3. 免銑鋪者 $\\rightarrow$ <span class='highlight-action'>管路完竣</span> $\\rightarrow$ <span class='highlight-action'>結案</span>。",
+                clozeAnswer: "1. 全案管路完竣若未進行，則無法進行路面銑鋪。<br>2. 銑鋪完成後，進行全案復舊完竣，再結案。<br>3. 路面無須銑鋪則進行全案管路完竣，再結案。"
+            },
+            {
+                q: "監造人員及施工人員需開工後多久回傳照片? 逾時如何處理?",
+                keywordAnswer: "1. 施工人員：<span class='highlight-num'>1 處</span>且在<span class='highlight-num'>30 分鐘</span>內上傳 APP。<br>2. 監造人員：可通報<span class='highlight-num'>5 處</span>，於<span class='highlight-action'>收工前</span>上傳 APP。<br>3. 逾時處理：重新上傳<span class='highlight-num'>半身照</span>及<span class='highlight-num'>證照</span>各<span class='highlight-num'>2 張</span>。",
+                clozeAnswer: "1. 施工人員可 <span class='cloze-blank'>1</span> 處 <span class='cloze-blank'>30</span> 分內上傳 APP。<br>2. 監造人員可通報 <span class='cloze-blank'>5</span> 處收工前上傳 APP。<br>3. 如有逾時通報施工人員及監造人員上傳半身照及證照各 <span class='cloze-blank'>兩</span> 張。"
+            },
+            {
+                q: "預約隔日施工方式為何?",
+                keywordAnswer: "1. 一般預約：進場<span class='highlight-action'>前一日</span> <span class='highlight-num'>1200</span> 前手機/電腦預約。<br>2. 續行施工：第一日施工<span class='highlight-action'>當日</span> <span class='highlight-num'>1800</span> 前預約 (限手機) 隔日及後天。<br>3. 開放自行預約，並請通知監控室審核排程。",
+                clozeAnswer: "1. 一般預約：則在進場前一日 <span class='cloze-blank'>1200</span> 前手機或申請端(電腦)預約。<br>2. 續行施工：第一日施工當日 <span class='cloze-blank'>1800</span> 前預約(限手機)隔日及後天。"
+            },
+            {
+                q: "跨夜預約方式為何?",
+                keywordAnswer: "路證期限以<span class='highlight-num'>午夜 00 時</span>作為基準點，可分為連續施工或分段施工。",
+                clozeAnswer: "路證期限以午夜 <span class='cloze-blank'>00</span> 時作為基準點，可分為連續施工或分段施工。"
+            },
+            {
+                q: "若已設為長設工區如何解除?",
+                keywordAnswer: "每日照報<span class='highlight-action'>開工及收工</span>。最後一日全案竣工時，須<span class='highlight-action'>取消工區長期留設</span>，並至現場用 App 通報<span class='highlight-action'>全案復舊完竣</span>通報工地完工。",
+                clozeAnswer: "有施工當日一樣須報開工及收工，如最後一日全案竣工，須取消工區長期留設，至現場搜尋案件以 App 內全案復舊完竣通報工地完工。"
+            },
+            {
+                q: "暫時性修復平整度需幾張紀錄? 提交時間為何? 共幾份?",
+                keywordAnswer: "1. 適用範圍：路面挖掘許可證內瀝青路面。<br>2. 張數/份數：共計 <span class='highlight-num'>12 張</span>，彙整每月施工清單送道管中心。",
+                clozeAnswer: "共計 <span class='cloze-blank'>12</span> 張，將每月施工案件清單及平整紀錄表，經彙整後送道管中心。"
+            },
+            {
+                q: "自我管線測量拍照點為何? 100公尺需幾張照片?",
+                keywordAnswer: "1. 拍照點：挖掘管路<span class='highlight-action'>起點</span>、<span class='highlight-action'>終點</span>。<br>2. 頻率：每 <span class='highlight-num'>20 公尺</span>加拍 <span class='highlight-num'>1 張</span>。<br>3. 100 公尺範例：共拍 <span class='highlight-num'>6 張</span>照片 (起1 + 終1 + 中間20m間隔4張)。",
+                clozeAnswer: "1. 挖掘管路起點。 2. 挖掘管路終點。 3. 每 <span class='cloze-blank'>20</span> 公尺加拍 <span class='cloze-blank'>1</span> 張。例：100 公尺拍 <span class='cloze-blank'>6</span> 張照片。"
+            },
+            {
+                q: "挖掘深度規範為何? (人行道、大路、小路、漸變段、補強深度)",
+                keywordAnswer: "1. 人行道：<span class='highlight-num'>50 公分</span>。<br>2. 8米以上寬道路：<span class='highlight-num'>120 公分</span>。<br>3. 8米以下道路：<span class='highlight-num'>70 公分</span>。<br>4. 管障漸變段：管路外緣不大於 <span class='highlight-num'>6 公尺</span>，結構補強設施深度不少於 <span class='highlight-num'>30 公分</span>。",
+                clozeAnswer: "1. 人行道部分 <span class='cloze-blank'>50</span> 公分。<br>2. 8米以上寬道路 <span class='cloze-blank'>120</span> 公分。<br>3. 8米以下道路 <span class='cloze-blank'>70</span> 公分。<br>4. 管障漸變段外緣不大於 <span class='cloze-blank'>6</span> 公尺，補強設施深度不少於 <span class='cloze-blank'>30</span> 公分。"
+            },
+            {
+                q: "其他管線高程為何? (測量與上傳重點)",
+                keywordAnswer: "1. 丈量管線深度。<br>2. 上傳<span class='highlight-action'>量測其他單位管路深度照片</span>。<br>3. 初判種類 (必須在<span class='highlight-action'>白/黑板標註入鏡</span>)。",
+                clozeAnswer: "1. 丈量管線深度。 2. 上傳量測其他單位管路深度照片. 3. 初判種類( <span class='cloze-blank'>白黑板</span> 標註入鏡)。"
+            },
+            {
+                q: "支距測量參考點為何? (3項距離最近點)",
+                keywordAnswer: "1. <span class='highlight-action'>路緣石</span>。<br>2. <span class='highlight-action'>中央分隔島</span>。<br>3. <span class='highlight-action'>人手孔</span>。",
+                clozeAnswer: "距離最近之下列項目選擇支距量測： 1. <span class='cloze-blank'>路緣石</span>。 2. <span class='cloze-blank'>中央分隔島</span>。 3. <span class='cloze-blank'>人手孔</span>。"
+            },
+            {
+                q: "暫時性修復平整度測量位置為何? (測量4個點)",
+                keywordAnswer: "挖掘範圍的：<br>1. <span class='highlight-action'>起點</span>。<br>2. <span class='highlight-action'>終點</span>。<br>3. <span class='highlight-action'>左側</span>。<br>4. <span class='highlight-action'>右側</span>。",
+                clozeAnswer: "1. 挖掘範圍起點。 2. 挖掘範圍終點. 3. 挖掘範圍左側。 4. 挖掘範圍右側。"
+            },
+            {
+                q: "挖掘臨時銑鋪平整度高低差最少不得超過幾公分?",
+                keywordAnswer: "正負 <span class='highlight-num'>0.6 公分</span> (即正負 <span class='highlight-num'>6 mm</span>)。",
+                clozeAnswer: "正負 <span class='cloze-blank'>0.6</span> 公分(正負 <span class='cloze-blank'>6</span> mm)。"
+            },
+            {
+                q: "逾時收工最晚何時通報? 需補傳什麼照片?",
+                keywordAnswer: "1. 時機：路證所載<span class='highlight-action'>收工時間前</span>。<br>2. 照片：施工及監造人員重新上傳 <span class='highlight-num'>2 張照片 (半身 + 證件)</span>。<br>3. 備註：派點人員加註逾時原因。",
+                clozeAnswer: "按路證所載收工時間前通報，逾時通報照片須重新上傳 <span class='cloze-blank'>2</span> 張( <span class='cloze-blank'>半身+證件</span> )。"
+            },
+            {
+                q: "逾時收工原因有哪些? (提示：列出7點)",
+                keywordAnswer: "1. 天候因素。 2. 施工遇管障。 3. 挖損其他管線。 4. 居民抗議。 5. 路面塌陷。 6. 交通事故。 7. 其他 (例如待料延遲)。",
+                clozeAnswer: "1. 天候。 2. 施工遇管障。 3. 挖損其他管線。 4. 居民抗議。 5. 路面塌陷。 6. 交通事故。 7. 其他。"
+            },
+            {
+                q: "管線模組小圖示符號意義為何? (紅色骷髏頭、綠色人型、驚嘆號)",
+                keywordAnswer: "1. <span class='highlight-num'>紅色骷髏頭</span>：高危險群管線 (電力 65kv、瓦斯及油管)。<br>2. <span class='highlight-num'>綠色人型</span>：里長有意見。<br>3. <span class='highlight-num'>驚嘆號</span>：整合案件 (需上傳整合告示牌照片，銜接處需做設置)。",
+                clozeAnswer: "1. 紅色骷髏頭：有高危險群管線(電力 <span class='cloze-blank'>65kv</span> ，瓦斯及油管)。 2. 綠色人型： <span class='cloze-blank'>里長</span> 有意見。 3. 驚嘆號： <span class='cloze-blank'>整合</span> 案件。"
+            },
+            {
+                q: "路證種類有哪些? 有何差別? (4種路證)",
+                keywordAnswer: "1. **道路挖掘許可證**：需<span class='highlight-action'>挖掘埋管</span> (最常用)。<br>2. **道路維護施工證**：僅<span class='highlight-action'>表面修繕未挖掘</span> (例貼磚)。<br>3. **建案周邊維護證**：建照周邊<span class='highlight-action'>表面修繕</span>。<br>4. **人手孔施工證**：人手孔調平、提升、臨降、防滑修護。",
+                clozeAnswer: "1. <span class='cloze-blank'>道路挖掘許可證</span>：須挖掘埋設管線最為常用。<br>2. <span class='cloze-blank'>道路維護施工證</span>：只做表面修繕未挖掘。<br>3. <span class='cloze-blank'>建案周邊維護證</span>：建照周邊表面修繕。<br>4. <span class='cloze-blank'>人手孔施工證</span>：調平、提升、臨降等維護。"
+            },
+            {
+                q: "人手孔三類分類為何? 哪些是核備制? 哪些是報備制?",
+                keywordAnswer: "1. **第 1 類**：查驗、檢點、異音處理。<br>2. **第 2 類**：抽纜、清淤、縱走調查、防滑改善 $\\rightarrow$ <span class='highlight-action'>報備制</span>。<br>3. **第 3 類**：提升、臨降、永降、管道內部修繕 $\\rightarrow$ <span class='highlight-action'>核備制</span>。",
+                clozeAnswer: "第 1 類：查驗、檢點。 第 2 類：抽纜、清淤等屬 <span class='cloze-blank'>報備</span> 制。 第 3 類：提升、臨降等屬 <span class='cloze-blank'>核備</span> 制。"
+            },
+            {
+                q: "手機綁定影像前幾碼為?",
+                keywordAnswer: "<span class='highlight-num'>MT04</span> (外加 8 碼)。",
+                clozeAnswer: "手機綁定影像前幾碼為 <span class='cloze-blank'>MT04</span> (+8碼)。"
+            },
+            {
+                q: "施工前通知，里長無意願簽收或未簽收的處理重點流程？",
+                keywordAnswer: "里長無意願/未簽收 $\\rightarrow$ 申請單位主管再次說明 $\\rightarrow$ 確認確實已通知 $\\rightarrow$ 寄送<span class='highlight-action'>郵寄雙掛號</span> $\\rightarrow$ 上傳<span class='highlight-action'>郵件收執聯簽認通知單</span>作為佐證。",
+                clozeAnswer: "里長無意願簽收或未簽收 $\\rightarrow$ 主管再次說明 $\\rightarrow$ 寄送 <span class='cloze-blank'>郵寄雙掛號</span> $\\rightarrow$ 上傳 <span class='cloze-blank'>郵件收執聯</span> 簽認通知單作為佐證。"
+            },
+            {
+                q: "無法通報開工或收工的5個原因?",
+                keywordAnswer: "1. 施工案未預約核准。<br>2. 手機未開啟<span class='highlight-action'>網路功能</span>。<br>3. 手機未開啟<span class='highlight-action'>GPS定位</span>。<br>4. APP 登入畫面 GPS 定位與現場不符。<br>5. 劃設施工位置圖未包含現場 GPS 定位位置。",
+                clozeAnswer: "1. 確認施工案是否預約核准。 2. 手機是否開啟 <span class='cloze-blank'>網路</span> 功能。 3. 手機是否開啟 <span class='cloze-blank'>GPS定位</span> 功能。"
+            },
+            {
+                q: "派駐人員簽到或簽退應注意什麼? 檢核點為何?",
+                keywordAnswer: "1. 注意事項：應在中心模組輸入<span class='highlight-num'>身份證後 5 碼</span>進行簽到退。<br>2. 檢核點：分為<span class='highlight-action'>開工檢核點</span>、<span class='highlight-action'>收工檢核點</span>、<span class='highlight-action'>逾時檢核點</span>。",
+                clozeAnswer: "1. 輸入身分證後 <span class='cloze-blank'>5</span> 碼。 2. 檢核點為： <span class='cloze-blank'>開工</span> 檢核點、 <span class='cloze-blank'>收工</span> 檢核點、 <span class='cloze-blank'>逾時</span> 檢核點。"
+            },
+            {
+                q: "攝影機常見問題：(一)沒影像、(二)時間不一致、(三)亮黃燈之原因與處理方式?",
+                keywordAnswer: "1. **沒影像**：腳架電力少於 <span class='highlight-num'>1/3</span>、連接頭鬆脫、SIM 卡氧化/密碼未解。<br>2. **時間不一致**：重新插拔電源。<br>3. **亮黃燈**：電力少於 <span class='highlight-num'>1/3</span>、SIM 傳輸速不足、基地台少影響傳輸。",
+                clozeAnswer: "沒影像時腳架電力少於 <span class='cloze-blank'>1/3</span> ；時間不一致時需重新插拔電源；亮黃燈時腳架電力少於 <span class='cloze-blank'>1/3</span> 。"
+            },
+            {
+                q: "現場施工前相片上傳作業須拍哪 5 張照片?",
+                keywordAnswer: "1. 工區<span class='highlight-action'>交維全景</span>照片。<br>2. 施工<span class='highlight-action'>告示牌面</span>照片。<br>3. 施工<span class='highlight-action'>通知公告</span>照片。<br>4. 機具公司<span class='highlight-action'>電話</span>照片。<br>5. 案址鄰近<span class='highlight-action'>門牌</span>照片。",
+                clozeAnswer: "1. 工區 <span class='cloze-blank'>交維全景</span> 照片。 2. 施工 <span class='cloze-blank'>告示牌</span> 照片。 3. 施工 <span class='cloze-blank'>通知公告</span> 照片。 4. 機具公司電話照片。 5. 鄰近門牌照片。"
+            },
+            {
+                q: "路證受理編號、路證、手孔路證各幾碼?",
+                keywordAnswer: "1. 受理編號：<span class='highlight-num'>8 碼</span>。<br>2. 路證編號：<span class='highlight-num'>9 碼</span>。<br>3. 手孔施工證：<span class='highlight-num'>10 碼</span>。<br><br>💡 <b>口訣</b>：受8、路9、孔10",
+                clozeAnswer: "1. 受理編號 <span class='cloze-blank'>8</span> 碼。 2. 路證編號 <span class='cloze-blank'>9</span> 碼。 3. 手孔施工證 <span class='cloze-blank'>10</span> 碼。"
+            },
+            {
+                q: "管障變更處理方式為何?",
+                keywordAnswer: "1. 於「施工管理/管障處理作業」頁面下方加入配合單位並通知回覆。<br>2. 變更後續行探挖，現場必須<span class='highlight-action'>補上一張探挖完成照片</span>，否則無法儲存。",
+                clozeAnswer: "於管障處理頁面加入配合單位，中心確認變更後續行探挖，現場須補上一張 <span class='cloze-blank'>探挖完成</span> 照片。"
+            },
+            {
+                q: "管障變更類別有哪 3 種?",
+                keywordAnswer: "1. <span class='highlight-action'>深度</span>。 2. <span class='highlight-action'>長度</span>。 3. <span class='highlight-action'>位置</span>。",
+                clozeAnswer: "管障變更類別為：1. <span class='cloze-blank'>深度</span>。 2. <span class='cloze-blank'>長度</span>。 3. <span class='cloze-blank'>位置</span>。"
+            },
+            {
+                q: "施工管障上傳照片種類為何? (5種照片)",
+                keywordAnswer: "1. 施工範圍背景。 2. 白板紀錄。 3. 管溝內管障情形。 4. 探挖情形. 5. 管頂深度。",
+                clozeAnswer: "1. 施工範圍背景。 2. 白板紀錄。 3. 管溝內管障。 4. 探挖情形。 5. 管頂深度。"
+            },
+            {
+                q: "銑鋪期限為何? 逾期罰款多少? 未鋪原因?",
+                keywordAnswer: "1. 期限：路證最後 1 日隔日算 <span class='highlight-num'>6 日 (最後1日+6日)</span> 內修復。<br>2. 處罰：未依期限修復開單罰 <span class='highlight-num'>3 - 15 萬元</span>。<br>3. 未完原因：選舉、天候等禁挖不可抗力因素。",
+                clozeAnswer: "路證期限最後 1 日隔日算 <span class='cloze-blank'>6</span> 日內修復，未依期限修復處罰鍰新台幣 <span class='cloze-blank'>3-15</span> 萬元。"
+            },
+            {
+                q: "路證結案期限與 GML 上傳期限各為幾天內?",
+                keywordAnswer: "1. 路證結案：施工完成後 <span class='highlight-num'>30 天</span>內。<br>2. GML 上傳：路證結案後 <span class='highlight-num'>30 天</span>內上傳道管系統。",
+                clozeAnswer: "施工完成後 <span class='cloze-blank'>30</span> 天內辦理結案；結案期限後 <span class='cloze-blank'>30</span> 天內上傳 GML 圖資。"
+            },
+            {
+                q: "派駐人員扣分項目與扣點撤換標準為何?",
+                keywordAnswer: "1. 扣分項：無故遲到/早退/缺勤、未善盡溝通協調責任、言行不良。<br>2. 懲處標準：扣 <span class='highlight-num'>3 點</span>可撤換派駐人員；累積達 <span class='highlight-num'>6 點</span>撤銷受訓合格資格且<span class='highlight-num'>兩年內</span>不得參訓。",
+                clozeAnswer: "扣分 <span class='cloze-blank'>3</span> 點中心可撤換人員；累積達 <span class='cloze-blank'>6</span> 點撤銷受訓合格資格， <span class='cloze-blank'>兩</span> 年內不得參訓。"
+            },
+            {
+                q: "違反道路挖掘的相關罰則額度 (擅挖、未按時間施工、超範圍、未結案、未錄影)?",
+                keywordAnswer: "1. 擅自挖掘：罰 <span class='highlight-num'>3-15 萬</span>。<br>2. 未按許可時間施工：罰 <span class='highlight-num'>3-6 萬</span>。<br>3. 挖掘超出範圍未補辦：罰 <span class='highlight-num'>1 萬</span>。<br>4. 未按規定辦理續行/註銷/結案：罰 <span class='highlight-num'>1-3 萬</span>。<br>5. 未通報 APP 及全程錄影：罰 <span class='highlight-num'>1-10 萬</span>。",
+                clozeAnswer: "1. 擅挖罰 <span class='cloze-blank'>3-15</span> 萬。 2. 未按時間施工罰 <span class='cloze-blank'>3-6</span> 萬。 3. 超範圍未補辦罰 <span class='cloze-blank'>1</span> 萬。 4. 未結案罰 <span class='cloze-blank'>1-3</span> 萬。 5. 未錄影罰 <span class='cloze-blank'>1-10</span> 萬。"
+            },
+            {
+                q: "派駐人員自主檢查表項目為何? (提示：8個檢查項)",
+                keywordAnswer: "1. 施工影像。 2. 整合告示牌。 3. 測量通報。 4. 管路深度測量。 5. 管障通報。 6. 無車牌機具上有電話。 7. 里長通知書連結。 8. 路證與實際位置符合。",
+                clozeAnswer: "包含施工影像、整合告示牌、測量通報、管路深度測量、管障通報、無車牌機具聯絡電話、里長通知書連結及路證位置符合。"
+            },
+            {
+                q: "里長加註意見之協調運作順序為何?",
+                keywordAnswer: "里長加註意見 $\\rightarrow$ <span class='highlight-action'>管線單位協調</span> $\\rightarrow$ <span class='highlight-action'>區長協調</span> $\\rightarrow$ <span class='highlight-action'>府級市長室協調</span>。",
+                clozeAnswer: "里長加註意見 $\\rightarrow$ <span class='cloze-blank'>管線單位</span> 協調 $\\rightarrow$ <span class='cloze-blank'>區長</span> 協調 $\\rightarrow$ <span class='cloze-blank'>府級市長室</span> 協調。"
+            },
+            {
+                q: "何謂 RCA 根本原因分析? 規定流程為何?",
+                keywordAnswer: "1. 觸發條件：路面嚴重毀損或下陷影響交通。<br>2. 流程：管線單位主管及施工人員至道管中心說明。<br>3. 期限：<span class='highlight-num'>3 日內</span>提檢討改善報告等根本原因分析 RCA 並簽切結書。",
+                clozeAnswer: "路面毀損下陷時，須於 <span class='cloze-blank'>3</span> 日內提檢討改善報告等根本原因分析並簽切結書。"
+            },
+            {
+                q: "北北桃三市合作重點為何?",
+                keywordAnswer: "1. 適用對象：<span class='highlight-num'>107 年</span>取得初(回)訓證照者。<br>2. 制度：制定共同格式、證號編碼規則，績效考評記點<span class='highlight-action'>三市互通</span>。",
+                clozeAnswer: "1. <span class='cloze-blank'>107</span> 年取得證照者適用。 2. 制定證照共同格式。 3. 績效記點 <span class='cloze-blank'>三市互通</span> 。"
+            },
+            {
+                q: "道路挖掘案件核准的決行層級 (新案、延期、變更、銑鋪延期、結案)?",
+                keywordAnswer: "1. **新案**：<span class='highlight-action'>科長</span>。<br>2. **維護證**：<span class='highlight-action'>科長</span>。<br>3. **人手孔證**：<span class='highlight-action'>股長</span>。<br>4. **延期、變更、變更延期、結案**：均為 <span class='highlight-action'>正工</span>。<br>5. **銑鋪延期**：<span class='highlight-action'>股長</span>。",
+                clozeAnswer: "新案： <span class='cloze-blank'>科長</span> 。 延期/變更： <span class='cloze-blank'>正工</span> 。 銑鋪延期： <span class='cloze-blank'>股長</span> 。 結案： <span class='cloze-blank'>正工</span> 。"
+            },
+            {
+                q: "人手孔簡化通知條件與管道為何?",
+                keywordAnswer: "1. 條件：涉及範圍小、對交通影響低的 <span class='highlight-num'>第 1、2 類</span> 啟閉施工。<br>2. 管道：傳真、簡訊、email 等通知里長並電話確認。<br>3. 記錄：在通知單敘明通知細節並簽認，作為線上預約附件憑辦。",
+                clozeAnswer: "交通影響低之第 <span class='cloze-blank'>1、2</span> 類啟閉可簡化通知，以傳真、簡訊、email通知里長確認。"
+            },
+            {
+                q: "緊急搶修銑鋪與路證補辦時間規定為何?",
+                keywordAnswer: "1. 連續施工：當日完工且在 <span class='highlight-num'>1 小時內</span>通報銑鋪者，視為同案。<br>2. 日間施工：搶修完畢 <span class='highlight-num'>6 日內</span>預約銑鋪。<br>3. 夜間施工/補辦：於搶修當日算起 <span class='highlight-num'>3 日內</span>補正路證許可。",
+                clozeAnswer: "當日管挖完竣一併銑鋪復舊者在 <span class='cloze-blank'>1</span> 小時內銑鋪通報；其餘搶修完竣 <span class='cloze-blank'>6</span> 日內預約銑鋪；若須夜間銑鋪，須於 <span class='cloze-blank'>3</span> 日內補正路證。"
+            },
+            {
+                q: "臺北市道路挖掘施工前需完成什麼程序? 施工當天派駐人員何時進駐? 需提醒現場辦理哪 2 項通報?",
+                keywordAnswer: "1. 施工前程序：完成<span class='highlight-action'>套圖、施工通知與施工預約</span>。<br>2. 進駐時間：於<span class='highlight-action'>開工通報前</span>至<span class='highlight-action'>收工通報後</span>進駐道管中心。<br>3. 現場 2 項通報：<span class='highlight-action'>施工通報</span>、<span class='highlight-action'>影像回傳</span>。",
+                clozeAnswer: "施工前完成套圖、通知與預約。駐點人員於 <span class='cloze-blank'>開工通報前</span> 至 <span class='cloze-blank'>收工通報後</span> 進駐。現場須辦理施工通報與影像回傳。"
+            },
+            {
+                q: "施工鋪築完成後，開放通車的溫度限制為多少度以下?",
+                keywordAnswer: "俟瀝青混凝土降溫至攝氏 <span class='highlight-num'>50 度以下</span>，始得開放通行 (防民眾燙傷)。",
+                clozeAnswer: "俟路面鋪築之瀝青混凝土降溫至攝氏 <span class='cloze-blank'>50</span> 度以下始得開放通行。"
+            }
+        ];
+
+        let currentMode = 'keyword'; // 'keyword' or 'cloze'
+        let currentIndex = 0;
+        let data = JSON.parse(JSON.stringify(originalData));
+
+        function init() {
+            showCard();
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.controls .btn').forEach(btn => btn.classList.remove('active'));
+            if (mode === 'keyword') {
+                document.querySelectorAll('.controls .btn')[0].classList.add('active');
+            } else {
+                document.querySelectorAll('.controls .btn')[1].classList.add('active');
+            }
+            
+            // 翻回正面，更新卡片顯示
+            const card = document.getElementById('mainCard');
+            card.classList.remove('flipped');
+            showCard();
+        }
+
+        function showCard() {
+            const item = data[currentIndex];
+            document.getElementById('questionBox').innerText = item.q;
+            document.getElementById('counterBox').innerText = `${currentIndex + 1} / ${data.length}`;
+            
+            // 更新進度條
+            const progress = ((currentIndex + 1) / data.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            
+            // 設定答案區內容
+            const answerBox = document.getElementById('answerBox');
+            if (currentMode === 'keyword') {
+                answerBox.innerHTML = item.keywordAnswer;
+                document.getElementById('backHint').innerText = "點擊卡片返回問題";
+            } else {
+                answerBox.innerHTML = item.clozeAnswer;
+                document.getElementById('backHint').innerText = "點擊虛線格顯現隱藏答案";
+                
+                // 綁定填空點擊事件
+                setTimeout(() => {
+                    document.querySelectorAll('.cloze-blank').forEach(blank => {
+                        blank.addEventListener('click', (e) => {
+                            e.stopPropagation(); // 阻止卡片翻回去
+                            blank.classList.toggle('revealed');
+                        });
+                    });
+                }, 50);
+            }
+        }
+
+        function flipCard() {
+            const card = document.getElementById('mainCard');
+            card.classList.toggle('flipped');
+        }
+
+        function nextCard(event) {
+            event.stopPropagation();
+            const card = document.getElementById('mainCard');
+            card.classList.remove('flipped');
+            
+            setTimeout(() => {
+                currentIndex = (currentIndex + 1) % data.length;
+                showCard();
+            }, 150);
+        }
+
+        function prevCard(event) {
+            event.stopPropagation();
+            const card = document.getElementById('mainCard');
+            card.classList.remove('flipped');
+            
+            setTimeout(() => {
+                currentIndex = (currentIndex - 1 + data.length) % data.length;
+                showCard();
+            }, 150);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔮 神之占卜大廳 - 擲筊與籤詩圖鑑</title>
+    <link rel="stylesheet" href="index.css?v=3">
+</head>
+<body class="portal-body">
+    <div class="app-container portal-container">
+        <header>
+            <h1 class="glow-text">🔮 神之占卜大廳</h1>
+            <p class="subtitle">誠心祈求，三界指引。請選擇您的占卜模式：</p>
+        </header>
+
+        <!-- 總解鎖進度 -->
+        <section class="progress-box">
+            <h2>📜 籤詩收集總進度</h2>
+            <div class="progress-bar-container">
+                <div id="total-progress-bar" class="progress-bar" style="width: 0%"></div>
+            </div>
+            <p class="progress-text"><span id="total-collect-count">0</span> / 180 已解鎖</p>
+        </section>
+
+        <!-- 三種模式卡片 -->
+        <main class="portal-grid">
+            <a href="zh.html" class="portal-card zh-card">
+                <div class="card-icon">☯️</div>
+                <div class="card-info">
+                    <h3>中式傳統 擲筊</h3>
+                    <p>遵循閩粵古法，誠求媽祖靈籤</p>
+                    <span class="card-progress" id="zh-progress-text">已收集: 0 / 60</span>
+                </div>
+            </a>
+
+            <a href="jp.html" class="portal-card jp-card">
+                <div class="card-icon">⛩️</div>
+                <div class="card-info">
+                    <h3>日式神社 御神籤</h3>
+                    <p>神社鳥居之下，抽問命運之神籤</p>
+                    <span class="card-progress" id="jp-progress-text">已收集: 0 / 60</span>
+                </div>
+            </a>
+
+            <a href="eu.html" class="portal-card eu-card">
+                <div class="card-icon">🔮</div>
+                <div class="card-info">
+                    <h3>歐式星盤 能量卡</h3>
+                    <p>對應星座行星，領受宇宙奧秘能量</p>
+                    <span class="card-progress" id="eu-progress-text">已收集: 0 / 60</span>
+                </div>
+            </a>
+
+            <a href="villain.html" class="portal-card villain-card">
+                <div class="card-icon">🕯️</div>
+                <div class="card-info">
+                    <h3>鵝頸橋下 打小人</h3>
+                    <p>口打小人除惡去怨，真實民俗發洩</p>
+                    <span class="card-progress" id="villain-progress-text">已痛擊: 0 次</span>
+                </div>
+            </a>
+        </main>
+
+        <footer class="portal-footer">
+            <button class="reset-btn" onclick="resetAllGalleries()">重置所有模式進度</button>
+        </footer>
+    </div>
+
+    <script>
+        // 載入與計算進度
+        function updatePortalProgress() {
+            const unlocked = JSON.parse(localStorage.getItem('fortune_unlocked')) || [];
+            
+            // 計算各別進度
+            let zhCount = 0;
+            let jpCount = 0;
+            let euCount = 0;
+
+            unlocked.forEach(id => {
+                if (id.startsWith('zh-')) zhCount++;
+                else if (id.startsWith('jp-')) jpCount++;
+                else if (id.startsWith('eu-')) euCount++;
+            });
+
+            document.getElementById('zh-progress-text').textContent = `已收集: ${zhCount} / 60`;
+            document.getElementById('jp-progress-text').textContent = `已收集: ${jpCount} / 60`;
+            document.getElementById('eu-progress-text').textContent = `已收集: ${euCount} / 60`;
+
+            const villainHits = localStorage.getItem('beat_villain_hits') || 0;
+            document.getElementById('villain-progress-text').textContent = `已痛擊: ${villainHits} 次`;
+
+            const total = zhCount + jpCount + euCount;
+            document.getElementById('total-collect-count').textContent = total;
+            document.getElementById('total-progress-bar').style.width = `${(total / 180) * 100}%`;
+        }
+
+        function resetAllGalleries() {
+            if (confirm("確定要清除所有占卜模式（共 180 首籤詩）的已解鎖紀錄與打小人次數嗎？此動作無法復原！")) {
+                localStorage.removeItem('fortune_unlocked');
+                localStorage.removeItem('beat_villain_hits');
+                updatePortalProgress();
+            }
+        }
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', updatePortalProgress);
+    </script>
+</body>
+</html>

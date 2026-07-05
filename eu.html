@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔮 歐式星盤能量卡 - 西方神秘占星</title>
+    <link rel="stylesheet" href="index.css?v=3">
+</head>
+<body class="eu-theme">
+    <div class="app-container">
+        <header>
+            <a href="index.html" class="back-link">🔙 返回占卜大廳</a>
+            <h1>🔮 歐式星盤 能量卡</h1>
+            <p class="subtitle">觸碰星盤水晶球，感受宇宙星宿帶來的能量啟發</p>
+        </header>
+
+        <main>
+            <!-- 擲筊區域 -->
+            <section class="divination-section">
+                <div class="cup-display">
+                    <div id="cup-left" class="cup">🔮</div>
+                    <div id="cup-right" class="cup">🔮</div>
+                </div>
+                <div class="action-area">
+                    <p id="status-text">點擊下方按鈕啟動星盤</p>
+                    <button id="cast-btn" onclick="castCups()">啟動星盤</button>
+                </div>
+            </section>
+
+            <!-- 籤詩顯示區域 -->
+            <section id="fortune-result-section" class="fortune-section hidden">
+                <div class="fortune-card">
+                    <h3 id="fortune-title">星盤卡片</h3>
+                    <p id="fortune-content"></p>
+                    <p id="fortune-desc" class="desc"></p>
+                    <button onclick="closeFortune()">領受能量</button>
+                </div>
+            </section>
+
+            <!-- 圖鑑收集區 -->
+            <section class="gallery-section">
+                <h2>📜 我的星盤圖鑑 (<span id="collect-count">0</span>/60)</h2>
+                <div class="gallery-grid" id="gallery-grid">
+                    <!-- 動態生成 -->
+                </div>
+                <button class="reset-btn" onclick="resetGallery()">重置星盤進度</button>
+            </section>
+        </main>
+        
+        <div id="debug-log" style="font-family: monospace; font-size: 11px; color: #888; text-align: center; margin-top: 20px;"></div>
+    </div>
+
+    <script>
+        const pageStyle = 'eu';
+    </script>
+    <script src="db.js?v=3"></script>
+    <script src="app.js?v=3"></script>
+</body>
+</html>

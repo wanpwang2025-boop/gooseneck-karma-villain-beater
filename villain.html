@@ -52,6 +52,13 @@
                 linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5));
             z-index: 1;
             pointer-events: none;
+            animation: ambientFlicker 6s infinite alternate ease-in-out;
+        }
+
+        @keyframes ambientFlicker {
+            0% { opacity: 0.88; filter: brightness(0.9); }
+            50% { opacity: 0.98; filter: brightness(1.05); }
+            100% { opacity: 0.91; filter: brightness(0.95); }
         }
 
         /* 橋柱水泥質感 */
@@ -511,14 +518,109 @@
         }
 
         /* 蠟燭與神壇 */
+        /* 蠟燭與神壇 */
         .altar {
             width: 100%;
-            max-width: 450px;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            padding: 10px 40px;
+            max-width: 460px;
+            height: 120px;
+            position: relative;
             z-index: 10;
+            display: flex;
+            justify-content: center;
+        }
+
+        .altar-table {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(180deg, #101520 0%, #080a0e 100%);
+            border: 2px solid var(--gold-accent);
+            border-bottom: none;
+            border-radius: 12px 12px 0 0;
+            box-shadow: 
+                0 -5px 25px rgba(209, 180, 106, 0.15),
+                inset 0 1px 3px rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* 三足香爐 */
+        .incense-burner {
+            width: 48px;
+            height: 32px;
+            background: radial-gradient(circle at 50% 30%, #5d4037 40%, #3e2723 90%);
+            border: 2.5px solid var(--gold-accent);
+            border-radius: 50% 50% 40% 40% / 40% 40% 60% 60%;
+            position: relative;
+            top: -24px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        /* 三隻立香 */
+        .incense-stick {
+            width: 2px;
+            height: 38px;
+            background: #d7ccc8;
+            border-top: 2.5px solid #d32f2f; /* 香火紅頭 */
+            position: relative;
+            top: -30px;
+            box-shadow: 0 0 5px #ff5252;
+            transform-origin: bottom center;
+        }
+        .incense-stick::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -1px;
+            width: 4px;
+            height: 4px;
+            background: #ffe082;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ffd54f;
+            animation: glowStick 1s infinite alternate ease-in-out;
+        }
+
+        @keyframes glowStick {
+            0% { opacity: 0.6; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* 煙霧特效 */
+        .smoke-wisp {
+            position: absolute;
+            top: -45px;
+            width: 15px;
+            height: 40px;
+            background: transparent;
+            border-left: 2px solid rgba(255, 255, 255, 0.2);
+            filter: blur(2.5px);
+            border-radius: 50%;
+            animation: riseSmoke 4s infinite linear;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        @keyframes riseSmoke {
+            0% {
+                transform: translateY(15px) translateX(0) scale(0.6);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.35;
+            }
+            50% {
+                transform: translateY(-10px) translateX(8px) scale(1.1) rotate(15deg);
+                opacity: 0.25;
+            }
+            100% {
+                transform: translateY(-35px) translateX(-5px) scale(1.6) rotate(-20deg);
+                opacity: 0;
+            }
         }
 
         .candle-container {
@@ -1102,20 +1204,34 @@
 
             <!-- 神壇/蠟燭 -->
             <div class="altar">
-                <div class="candle-container">
+                <!-- 祭壇主體與香爐 -->
+                <div class="altar-table">
+                    <div class="incense-burner">
+                        <div class="incense-stick"></div>
+                        <div class="incense-stick"></div>
+                        <div class="incense-stick"></div>
+                        <div class="smoke-wisp" style="animation-delay: 0s;"></div>
+                        <div class="smoke-wisp" style="animation-delay: 1.2s;"></div>
+                        <div class="smoke-wisp" style="animation-delay: 2.4s;"></div>
+                    </div>
+                </div>
+
+                <!-- 左側蠟燭，懸浮在祭壇左端上方 -->
+                <div class="candle-container" style="position: absolute; left: 25px; bottom: 35px;">
                     <div class="candle">
                         <div class="flame" id="flame0" onclick="relightCandle(0)"></div>
                         <div class="candle-wick"></div>
                     </div>
-                    <span style="font-size: 0.7rem; color:#a0aab5; margin-top:5px;">左主香火</span>
+                    <span style="font-size: 0.65rem; color:#a0aab5; margin-top:5px; text-shadow: 0 1px 3px black;">左主香火</span>
                 </div>
                 
-                <div class="candle-container">
+                <!-- 右側蠟燭，懸浮在祭壇右端上方 -->
+                <div class="candle-container" style="position: absolute; right: 25px; bottom: 35px;">
                     <div class="candle">
                         <div class="flame" id="flame1" onclick="relightCandle(1)"></div>
                         <div class="candle-wick"></div>
                     </div>
-                    <span style="font-size: 0.7rem; color:#a0aab5; margin-top:5px;">右主長明</span>
+                    <span style="font-size: 0.65rem; color:#a0aab5; margin-top:5px; text-shadow: 0 1px 3px black;">右主長明</span>
                 </div>
             </div>
         </main>
@@ -2497,7 +2613,61 @@
             const w = 180;
             const h = 280;
 
-            // 1. 畫紙人 (若在步驟4化寶燃燒中，可逐步淡出)
+            // 0. 隨機產生慢速上升的幽綠/暗紅色鬼火粒子 (僅儀式模式且未燒毀紙人時)
+            if (currentMode === 'ritual' && ritualStep < 4 && Math.random() < 0.06) {
+                particles.push({
+                    x: cx + (Math.random() - 0.5) * 240,
+                    y: cy + 120,
+                    vx: (Math.random() - 0.5) * 0.6,
+                    vy: -0.5 - Math.random() * 0.6,
+                    size: 3 + Math.random() * 5,
+                    color: Math.random() < 0.65 ? 'rgba(76, 175, 80, 0.55)' : 'rgba(229, 57, 53, 0.45)', // 幽綠或暗紅
+                    alpha: 0.8,
+                    decay: 0.004 + Math.random() * 0.004,
+                    rotation: 0,
+                    rotSpeed: 0,
+                    isGhost: true
+                });
+            }
+
+            // 1. 畫打擊專用青磚底座 (紙人焚燒時不顯示)
+            if (ritualStep !== 5) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                if (hitVibration > 0) {
+                    const dx = (Math.random() - 0.5) * hitVibration * 0.4;
+                    const dy = (Math.random() - 0.5) * hitVibration * 0.4;
+                    ctx.translate(dx, dy);
+                }
+                
+                // 3D厚度邊緣
+                ctx.fillStyle = '#3e4a56';
+                ctx.strokeStyle = '#1b2229';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(-w*0.5, h*0.35 + 8, w*1.0, 32, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                // 磚頭表面
+                ctx.fillStyle = '#546372';
+                ctx.beginPath();
+                ctx.roundRect(-w*0.5, h*0.35, w*1.0, 15, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                // 畫些裂紋表現古舊質感
+                ctx.strokeStyle = '#1b2229';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(-w*0.2, h*0.35 + 3); ctx.lineTo(-w*0.22, h*0.35 + 18);
+                ctx.moveTo(w*0.25, h*0.35 + 1); ctx.lineTo(w*0.23, h*0.35 + 12);
+                ctx.stroke();
+
+                ctx.restore();
+            }
+
+            // 1.5 畫紙人 (若在步驟4化寶燃燒中，可逐步淡出)
             if (ritualStep !== 5) {
                 drawPaperDoll(cx, cy, w, h);
             }
@@ -2532,7 +2702,9 @@
                 const p = particles[i];
                 p.x += p.vx;
                 p.y += p.vy;
-                p.vy += 0.25; 
+                if (!p.isGhost) {
+                    p.vy += 0.25; // 一般受重力下墜
+                }
                 p.alpha -= p.decay;
                 p.rotation += p.rotSpeed;
 
@@ -2544,9 +2716,19 @@
                 ctx.save();
                 ctx.globalAlpha = p.alpha;
                 ctx.translate(p.x, p.y);
-                ctx.rotate(p.rotation);
-                ctx.fillStyle = p.color;
-                ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.6);
+                if (p.isGhost) {
+                    // 鬼火：繪製為羽化微光圓球
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.shadowColor = p.color;
+                    ctx.shadowBlur = 10;
+                    ctx.fill();
+                } else {
+                    ctx.rotate(p.rotation);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.6);
+                }
                 ctx.restore();
             }
 

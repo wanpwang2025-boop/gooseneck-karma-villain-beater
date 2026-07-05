@@ -1,24 +1,9 @@
-# 預設忽略所有內容
-*
-
-# 排除資料夾，使 Git 能檢索內部白名單檔案
-!*/
-
-# 白名單：只上傳與「打小人/詭異事務所」相關的檔案
-!villain.html
-!index.html
-!index.css
-!index.js
-!app.js
-!db.js
-!cyber-joss-paper.html
-!cyber-origami.html
-!PIC/
-!PIC/**
-!.gitignore
-
-# 依然強制忽略系統設定與日誌
+# 系統設定與開發日誌
 .gemini/
 .agents/
 .system_generated/
 *.log
+
+# 忽略無關的道管中心考古題與考試資料夾
+道管中心考古題極速記憶卡.html
+道管中心駐點人員考古試題/

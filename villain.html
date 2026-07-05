@@ -1290,21 +1290,25 @@
             if (!activeSound || typeof speechSynthesis === 'undefined') return;
             try {
                 speechSynthesis.cancel(); // 立即中斷前一個配音，防止連擊時堆疊卡死
-                const utterance = new SpeechSynthesisUtterance(text);
-                if (cantoneseVoice) {
-                    utterance.voice = cantoneseVoice;
-                }
                 
-                if (isScream) {
-                    // 純發洩唉唉叫：音調調高，速度稍快，聽起來滑稽求饒
-                    utterance.pitch = 1.6;
-                    utterance.rate = 1.25;
-                } else {
-                    // 傳統神婆：低沉平緩，充滿怨念與神秘
-                    utterance.pitch = 0.85;
-                    utterance.rate = 0.95;
-                }
-                speechSynthesis.speak(utterance);
+                // 延遲 50ms 再呼叫 speak()，解決 iOS WebKit / Safari 語音引擎被 cancel() 卡死的 bug
+                setTimeout(() => {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    if (cantoneseVoice) {
+                        utterance.voice = cantoneseVoice;
+                    }
+                    
+                    if (isScream) {
+                        // 純發洩唉唉叫：音調調高，速度稍快，聽起來滑稽求饒
+                        utterance.pitch = 1.6;
+                        utterance.rate = 1.25;
+                    } else {
+                        // 傳統神婆：低沉平緩，充滿怨念與神秘
+                        utterance.pitch = 0.85;
+                        utterance.rate = 0.95;
+                    }
+                    speechSynthesis.speak(utterance);
+                }, 50);
             } catch(e) {
                 console.error(e);
             }
@@ -2134,13 +2138,21 @@
 
         canvas.addEventListener('touchstart', (e) => {
             e.preventDefault();
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
             handleStart(e);
         }, { passive: false });
         canvas.addEventListener('touchmove', (e) => {
             e.preventDefault();
             handleMove(e);
         }, { passive: false });
-        canvas.addEventListener('touchend', handleEnd);
+        canvas.addEventListener('touchend', (e) => {
+            handleEnd(e);
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        });
 
 
         // --- Canvas 繪圖渲染循環 ---

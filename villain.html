@@ -939,11 +939,14 @@
 
             <button class="btn" style="width: 100%; margin-bottom: 10px;" onclick="selectInitialMode('ritual')">🕯️ 進入民俗儀式模式 (有配音/有步驟)</button>
             <button class="btn btn-secondary" style="width: 100%;" onclick="selectInitialMode('stress')">⚡ 進入純發洩模式 (痛打唉唉叫)</button>
-            <div style="margin-top: 15px; font-size: 0.8rem; display: flex; gap: 8px; align-items: center; justify-content: center;">
+            <div style="margin-top: 15px; font-size: 0.8rem; display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center;">
                 <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #a0aab5;">
                     <input type="checkbox" id="initSoundCheck" checked style="accent-color: #d1b46a;">
                     開啟音訊 (阿婆配音與環境音)
                 </label>
+                <span style="font-size: 0.65rem; color: #8895a5; max-width: 320px; line-height: 1.3;">
+                    💡 提示：若手機發音非廣東話，請至手機設定下載廣東話(粵語)語音包 (iOS: 設定 -> 輔助使用 -> 口播內容 -> 聲音 -> 中文 -> 廣東話)
+                </span>
             </div>
         </div>
     </div>
@@ -1273,11 +1276,26 @@
         function loadVoices() {
             if (typeof speechSynthesis === 'undefined') return;
             const voices = speechSynthesis.getVoices();
-            // 先尋找 zh-HK
-            cantoneseVoice = voices.find(v => v.lang.includes('HK') || v.lang.includes('hk') || v.lang.includes('cantonese'));
+            
+            // 激進地尋找所有可能的粵語 (廣東話) 語音包
+            cantoneseVoice = voices.find(v => {
+                const lang = v.lang.toLowerCase();
+                const name = v.name.toLowerCase();
+                return lang.includes('hk') || 
+                       lang.includes('yue') || 
+                       lang.includes('cantonese') || 
+                       name.includes('hong kong') || 
+                       name.includes('cantonese') || 
+                       name.includes('粵') || 
+                       name.includes('广东');
+            });
+            
             // 沒有的話降級使用 zh-TW 或其他中文
             if (!cantoneseVoice) {
-                cantoneseVoice = voices.find(v => v.lang.includes('ZH') || v.lang.includes('zh') || v.lang.includes('CN') || v.lang.includes('cn'));
+                cantoneseVoice = voices.find(v => {
+                    const lang = v.lang.toLowerCase();
+                    return lang.includes('zh') || lang.includes('tw') || lang.includes('cn');
+                });
             }
         }
 

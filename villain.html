@@ -1179,6 +1179,17 @@
                 <span id="step5">5.祈福</span>
             </div>
 
+            <!-- 純發洩模式專用：倒數計時條 -->
+            <div id="stressTimerContainer" style="display: none; width: 90%; max-width: 400px; margin: 10px auto 0 auto; background: rgba(0,0,0,0.6); border: 1.5px solid #ff1744; border-radius: 8px; padding: 8px 15px; box-shadow: 0 0 15px rgba(255,23,68,0.25); text-align: center; z-index: 100;">
+                <div style="display: flex; justify-content: space-between; align-items: center; color: #ff5252; font-size: 0.8rem; font-weight: bold; margin-bottom: 5px;">
+                    <span>⏰ 小人怒火逃跑倒計時</span>
+                    <span id="stressTimerVal">20.0s</span>
+                </div>
+                <div style="width: 100%; height: 6px; background: #222; border-radius: 3px; overflow: hidden;">
+                    <div id="stressTimerBar" style="width: 100%; height: 100%; background: linear-gradient(90deg, #ff1744, #ff9100); transition: width 0.1s linear;"></div>
+                </div>
+            </div>
+
             <div class="canvas-container">
                 <!-- 熄燭黑暗遮罩 -->
                 <div class="blackout-overlay" id="blackoutOverlay">
@@ -1303,6 +1314,27 @@
         </aside>
     </div>
 
+    <!-- 純發洩模式：打擊失敗 Game Over 遮罩 -->
+    <div class="audio-init-overlay" id="stressGameOverOverlay" style="display: none; background: rgba(0,0,0,0.85); z-index: 200;">
+        <div class="audio-init-card" style="border: 2px solid #ff1744; box-shadow: 0 0 30px rgba(255,23,68,0.3); max-width: 380px;">
+            <style>
+                @keyframes pulseRed {
+                    0% { transform: scale(1); text-shadow: 0 0 5px #ff1744; }
+                    100% { transform: scale(1.03); text-shadow: 0 0 15px #ff1744; }
+                }
+            </style>
+            <h2 style="color: #ff1744; font-size: 1.5rem; animation: pulseRed 1.5s infinite alternate; text-align: center; margin: 0 0 10px 0;">👻 怨念未消！失敗 👻</h2>
+            <div style="width: 140px; height: 140px; margin: 15px auto; position: relative;">
+                <canvas id="mockFaceCanvas" width="140" height="140" style="border-radius: 50%; background: #1a222d; border: 2.5px dashed var(--gold-accent); display: block;"></canvas>
+            </div>
+            <p style="color: #cfd8dc; font-size: 0.85rem; line-height: 1.5; margin: 10px 0; text-align: center;">
+                小人跑掉了！還轉頭對你吐舌頭：<br>
+                <strong style="color: var(--gold-accent); font-size: 1.1rem; display: block; margin-top: 5px;">「略略略！打我唔到！氣死你！」</strong>
+            </p>
+            <button class="btn" style="width: 100%; background: linear-gradient(180deg, #ff1744 0%, #d50000 100%); margin-top: 10px;" onclick="restartStressMode()">🕯️ 再次起壇挑戰</button>
+        </div>
+    </div>
+
     <script>
         // --- 狀態定義 ---
         let currentMode = 'ritual'; // ritual, stress
@@ -1312,6 +1344,18 @@
         let totalHits = parseInt(localStorage.getItem('beat_villain_hits')) || 0;
         let activeSound = true;
         let activeAmbient = true;
+
+        // 純發洩挑戰模式狀態
+        let stressGameActive = false;
+        let stressTimerVal = 20.0;
+        let stressTimerInterval = null;
+        let isDollEscaped = false;
+        let dollEscapeAnim = 0; // 0 to 1
+        let wanderX = 0;
+        let wanderY = 0;
+        let wanderTargetX = 0;
+        let wanderTargetY = 0;
+        let wanderSpeed = 2.0;
 
         // 蠟燭狀態
         let candlesLit = [true, true];
@@ -1497,9 +1541,10 @@
                 relightCandle(1, true);
                 sanity = 100;
                 document.getElementById('clickHint').style.display = 'block';
-                document.getElementById('clickHint').textContent = "純發洩模式：儘管大力痛扁！";
+                document.getElementById('clickHint').textContent = "純發洩模式：小人會逃跑，在限時內擊打他！";
                 
                 closeAllDrawers();
+                startStressTimer(); // 啟動倒數計時與挑戰
             } else {
                 // 儀式模式：還原為步驟一
                 indicator.style.display = 'flex';
@@ -1516,6 +1561,9 @@
                     document.getElementById('toggleLeftBtn').style.setProperty('display', 'none', 'important');
                     document.getElementById('toggleRightBtn').style.setProperty('display', 'none', 'important');
                 }
+                
+                stopStressTimer(); // 停止並隱藏發洩計時器
+                document.getElementById('stressGameOverOverlay').style.display = 'none';
             }
             selectCharacter(currentCharacter);
         }
@@ -2130,6 +2178,40 @@
 
             // 3. 步驟二或純發洩模式：打小人判定
             if (currentMode === 'stress' || (currentMode === 'ritual' && ritualStep === 2)) {
+                // 如果是純發洩模式但挑戰已結束或尚未激活，則阻擋打擊
+                if (currentMode === 'stress' && (!stressGameActive || isDollEscaped)) {
+                    return;
+                }
+
+                // 檢查是否打中紙人 (計入位移偏量)
+                const cx = canvas.width / 2;
+                const cy = canvas.height / 2 + 10;
+                const w = 180;
+                const h = 280;
+                
+                const clickX = pos.x;
+                const clickY = pos.y;
+                
+                const dollLeft = cx + wanderX - w/2 - 25;
+                const dollRight = cx + wanderX + w/2 + 25;
+                const dollTop = cy + wanderY - h/2 - 40;
+                const dollBottom = cy + wanderY + h/2 + 25;
+
+                const isHitDoll = (clickX >= dollLeft && clickX <= dollRight && clickY >= dollTop && clickY <= dollBottom);
+
+                if (!isHitDoll) {
+                    // 揮空提示
+                    curseTexts.push({
+                        text: "揮空！",
+                        x: clickX,
+                        y: clickY,
+                        vy: -2.5,
+                        alpha: 1.0,
+                        size: 15
+                    });
+                    return;
+                }
+
                 // 檢查是否打錯地方：如果打中蠟燭神案或 ceiling-ceiling 區
                 // 燭台高 80px，位於底部 Altar 區域，如果 y 座標過低（接近底部），且在左右兩側
                 if (currentMode === 'ritual') {
@@ -2169,8 +2251,8 @@
                     playVoice("scream" + (idx + 1), scream, true);
                 } else {
                     // 儀式模式：根據打擊高度判斷部位唸咒
-                    const rx = pos.x - canvas.width / 2;
-                    const ry = pos.y - (canvas.height / 2 + 10);
+                    const rx = pos.x - (canvas.width / 2 + wanderX);
+                    const ry = pos.y - (canvas.height / 2 + 10 + wanderY);
                     
                     if (ry < -50) { // 打頭
                         playVoice("shaman_head", "打你個小人頭，等你好人變豬頭！");
@@ -2433,7 +2515,7 @@
         // 畫紙人
         function drawPaperDoll(cx, cy, w, h) {
             ctx.save();
-            ctx.translate(cx, cy);
+            ctx.translate(cx + wanderX, cy + wanderY);
 
             if (hitVibration > 0) {
                 const dx = (Math.random() - 0.5) * hitVibration;
@@ -2612,6 +2694,28 @@
             const cy = canvas.height / 2 + 10;
             const w = 180;
             const h = 280;
+
+            // 0. 純發洩挑戰模式：紙人隨機移動躲避 (根據連擊數加速)
+            if (currentMode === 'stress' && stressGameActive && !isDollEscaped) {
+                const stressLevel = totalHits % 15;
+                wanderSpeed = 2.5 + (stressLevel * 0.45);
+
+                if (Math.abs(wanderX - wanderTargetX) < 8 && Math.abs(wanderY - wanderTargetY) < 8) {
+                    wanderTargetX = (Math.random() - 0.5) * Math.max(80, canvas.width - w - 20);
+                    wanderTargetY = (Math.random() - 0.5) * Math.max(60, canvas.height - h - 150);
+                }
+
+                const dx = wanderTargetX - wanderX;
+                const dy = wanderTargetY - wanderY;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 2) {
+                    wanderX += (dx / dist) * Math.min(wanderSpeed, dist);
+                    wanderY += (dy / dist) * Math.min(wanderSpeed, dist);
+                }
+            } else if (!isDollEscaped) {
+                wanderX = 0;
+                wanderY = 0;
+            }
 
             // 0. 隨機產生慢速上升的幽綠/暗紅色鬼火粒子 (僅儀式模式且未燒毀紙人時)
             if (currentMode === 'ritual' && ritualStep < 4 && Math.random() < 0.06) {
@@ -2802,6 +2906,127 @@
             }
 
             requestAnimationFrame(renderLoop);
+        }
+
+        // --- 純發洩模式挑戰定時器與遊戲結束判定 ---
+        function startStressTimer() {
+            clearInterval(stressTimerInterval);
+            stressGameActive = true;
+            stressTimerVal = 20.0;
+            isDollEscaped = false;
+            dollEscapeAnim = 0;
+            wanderX = 0;
+            wanderY = 0;
+            wanderTargetX = 0;
+            wanderTargetY = 0;
+            wanderSpeed = 2.5;
+
+            document.getElementById('stressTimerContainer').style.display = 'block';
+            document.getElementById('stressGameOverOverlay').style.display = 'none';
+
+            const bar = document.getElementById('stressTimerBar');
+            const valText = document.getElementById('stressTimerVal');
+
+            stressTimerInterval = setInterval(() => {
+                if (isDollEscaped) {
+                    clearInterval(stressTimerInterval);
+                    return;
+                }
+                
+                stressTimerVal = Math.max(0, stressTimerVal - 0.05);
+                valText.textContent = stressTimerVal.toFixed(1) + "s";
+                bar.style.width = (stressTimerVal / 20.0 * 100) + "%";
+
+                if (stressTimerVal <= 0) {
+                    clearInterval(stressTimerInterval);
+                    triggerEscapeGameOver();
+                }
+            }, 50);
+        }
+
+        function stopStressTimer() {
+            clearInterval(stressTimerInterval);
+            stressGameActive = false;
+            document.getElementById('stressTimerContainer').style.display = 'none';
+        }
+
+        function triggerEscapeGameOver() {
+            isDollEscaped = true;
+            stressGameActive = false;
+            
+            // 播放嘲諷語音
+            playVoice("shaman_mock", "略略略！打我唔到！氣死你！");
+
+            // 開始紙人快速滑出 Canvas 畫面動畫
+            let escapeTimer = setInterval(() => {
+                // 紙人往右上方快速滑走
+                wanderX += 18;
+                wanderY -= 18;
+                
+                if (wanderX > canvas.width || wanderY < -canvas.height) {
+                    clearInterval(escapeTimer);
+                    // 顯示 Game Over 遮罩
+                    document.getElementById('stressGameOverOverlay').style.display = 'flex';
+                    drawMockFaceOnCanvas();
+                }
+            }, 20);
+        }
+
+        function drawMockFaceOnCanvas() {
+            const mCanvas = document.getElementById('mockFaceCanvas');
+            const mCtx = mCanvas.getContext('2d');
+            mCtx.clearRect(0, 0, mCanvas.width, mCanvas.height);
+
+            // 繪製嘲諷小人圓頭
+            mCtx.fillStyle = '#fffdf0';
+            mCtx.strokeStyle = '#222';
+            mCtx.lineWidth = 3.5;
+            mCtx.beginPath();
+            mCtx.arc(70, 70, 42, 0, Math.PI * 2);
+            mCtx.fill();
+            mCtx.stroke();
+
+            // 叉叉眼 (X X)
+            mCtx.strokeStyle = '#e53935';
+            mCtx.lineWidth = 3;
+            // 左眼
+            mCtx.beginPath();
+            mCtx.moveTo(50, 60); mCtx.lineTo(60, 70);
+            mCtx.moveTo(60, 60); mCtx.lineTo(50, 70);
+            mCtx.stroke();
+            // 右眼
+            mCtx.beginPath();
+            mCtx.moveTo(80, 60); mCtx.lineTo(90, 70);
+            mCtx.moveTo(90, 60); mCtx.lineTo(80, 70);
+            mCtx.stroke();
+
+            // 腮紅
+            mCtx.fillStyle = 'rgba(255, 23, 68, 0.45)';
+            mCtx.beginPath();
+            mCtx.arc(45, 78, 8, 0, Math.PI * 2);
+            mCtx.arc(95, 78, 8, 0, Math.PI * 2);
+            mCtx.fill();
+
+            // 嘲諷吐舌頭嘴巴
+            mCtx.strokeStyle = '#222';
+            mCtx.lineWidth = 3;
+            mCtx.beginPath();
+            mCtx.arc(70, 75, 8, 0, Math.PI, false); // 微笑嘴巴
+            mCtx.stroke();
+
+            // 舌頭 (紅色橢圓)
+            mCtx.fillStyle = '#ff1744';
+            mCtx.strokeStyle = '#222';
+            mCtx.lineWidth = 2;
+            mCtx.beginPath();
+            mCtx.ellipse(70, 90, 8, 12, 0, 0, Math.PI * 2);
+            mCtx.fill();
+            mCtx.stroke();
+        }
+
+        function restartStressMode() {
+            document.getElementById('stressGameOverOverlay').style.display = 'none';
+            startStressTimer();
         }
     </script>
 </body>

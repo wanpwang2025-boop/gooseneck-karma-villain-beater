@@ -1333,6 +1333,34 @@
             }
         }
 
+        let activeAudioNode = null; // 用於追蹤當前播放的聲音，以便隨時中斷
+
+        function playVoice(type, fallbackText, isScream = false) {
+            if (!activeSound) return;
+
+            // 1. 優先嘗試播放本地實體聲音檔 (預設載入 audio/ 資料夾內的專屬 MP3)
+            try {
+                if (activeAudioNode) {
+                    activeAudioNode.pause();
+                    activeAudioNode = null;
+                }
+
+                const audioPath = `audio/${type}.mp3`;
+                const audio = new Audio(audioPath);
+                activeAudioNode = audio;
+                
+                audio.play().then(() => {
+                    // 本地專屬聲音檔播放成功！
+                }).catch(err => {
+                    // 檔案不存在或加載被阻擋（例如未放置音效包），無縫回退至 Web Speech 語音合成
+                    speakText(fallbackText, isScream);
+                });
+            } catch(e) {
+                // 出現任何意外錯誤，也直接回退
+                speakText(fallbackText, isScream);
+            }
+        }
+
         // --- 模式切換與初始化 ---
         function changeGameMode(mode) {
             currentMode = mode;
@@ -1381,7 +1409,7 @@
             ritualStep = 2; // 進入痛擊步驟
             updateRitualStepUI();
             closeAllDrawers();
-            speakText("起契！奉請神明，打退小人！");
+            playVoice("shaman_start", "起契！奉請神明，打退小人！");
         }
 
         function updateRitualStepUI() {
@@ -1426,7 +1454,7 @@
                 activeAmbient = true;
                 startAmbient();
                 playSlapSound(true); 
-                speakText("踏入結界！");
+                playVoice("shaman_enter", "踏入結界！");
             } catch(e) {
                 console.error(e);
                 document.getElementById('audioOverlay').style.display = 'none';
@@ -1478,7 +1506,7 @@
                 // 關閉遮罩並進入打擊
                 document.getElementById('audioOverlay').style.display = 'none';
                 changeGameMode('stress');
-                speakText("爽快發洩！");
+                playVoice("shaman_stress", "爽快發洩！");
             }
         }
 
@@ -1498,7 +1526,7 @@
             updateRitualStepUI();
             closeAllDrawers(); // 收起側欄，展現中間主打擊畫面
 
-            speakText("契成！打你個小人頭，等你好人變豬頭！");
+            playVoice("shaman_head", "契成！打你個小人頭，等你好人變豬頭！");
         }
 
         function handleInitPhotoUpload(input) {
@@ -1686,7 +1714,7 @@
             
             // 理智暴跌
             adjustSanity(-15);
-            speakText("喂！唔好亂打神位啊！會折壽架！");
+            playVoice("shaman_warning", "喂！唔好亂打神位啊！會折壽架！");
         }
 
         function relightCandle(index, force = false) {
@@ -1725,7 +1753,7 @@
             // 姓名反轉為自己
             const oldName = document.getElementById('targetName').value;
             document.getElementById('targetName').value = "執念成魔";
-            speakText("恨人終恨己，業障上身啦！");
+            playVoice("shaman_break", "恨人終恨己，業障上身啦！");
             
             // 全螢幕閃紅光黑屏
             hitVibration = 40;
@@ -2020,21 +2048,22 @@
                 // 語音配音邏輯
                 if (currentMode === 'stress') {
                     // 純發洩唉唉叫：音調高，呼喊求饒
-                    const scream = screams[Math.floor(Math.random() * screams.length)];
-                    speakText(scream, true);
+                    const idx = Math.floor(Math.random() * screams.length);
+                    const scream = screams[idx];
+                    playVoice("scream" + (idx + 1), scream, true);
                 } else {
                     // 儀式模式：根據打擊高度判斷部位唸咒
                     const rx = pos.x - canvas.width / 2;
                     const ry = pos.y - (canvas.height / 2 + 10);
                     
                     if (ry < -50) { // 打頭
-                        speakText("打你個小人頭，等你好人變豬頭！");
+                        playVoice("shaman_head", "打你個小人頭，等你好人變豬頭！");
                     } else if (ry > 50) { // 打腳
-                        speakText("打你個小人腳，等你有路無得走！");
+                        playVoice("shaman_foot", "打你個小人腳，等你有路無得走！");
                     } else if (Math.abs(rx) > 40) { // 打手
-                        speakText("打你個小人手，等你有手無定抖！");
+                        playVoice("shaman_hand", "打你個小人手，等你有手無定抖！");
                     } else { // 打胸
-                        speakText("打你個小人胸，等你好人變狗熊！");
+                        playVoice("shaman_chest", "打你個小人胸，等你好人變狗熊！");
                     }
 
                     // 扣減理智
@@ -2136,7 +2165,7 @@
                     porkIcon.isDragging = false;
                     isTigerFed = true;
                     playSlapSound(); // 用敲擊音模擬咀嚼
-                    speakText("祭完白虎，霉運消解，理智恢復！");
+                    playVoice("shaman_tiger", "祭完白虎，霉運消解，理智恢復！");
                     adjustSanity(40); // 恢復理智
 
                     setTimeout(() => {
